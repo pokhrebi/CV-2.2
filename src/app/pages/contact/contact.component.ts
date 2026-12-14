@@ -1,5 +1,6 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import { SeoService } from '../../core/seo.service';
+import { AnalyticsService } from '../../core/services/analytics.service';
 
 @Component({
     selector: 'app-contact',
@@ -7,6 +8,7 @@ import { SeoService } from '../../core/seo.service';
     standalone: false
 })
 export class ContactComponent implements OnInit {
+  private readonly analytics = inject(AnalyticsService);
   name: string = '';
   email: string = '';
   subject: string = '';
@@ -105,6 +107,8 @@ export class ContactComponent implements OnInit {
       } catch {
         // Fallback if navigation blocked
       }
+
+      this.analytics.track('generate_lead', { method: 'contact_form' });
 
       // Success
       this.showSuccessMessage = true;

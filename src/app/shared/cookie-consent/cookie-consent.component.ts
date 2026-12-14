@@ -1,6 +1,7 @@
 import { Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { Subscription } from 'rxjs';
 import { ConsentService } from '../../core/services/consent.service';
+import { AnalyticsService } from '../../core/services/analytics.service';
 
 @Component({
     selector: 'app-cookie-consent',
@@ -8,13 +9,13 @@ import { ConsentService } from '../../core/services/consent.service';
     @if (showBanner) {
       <section class="cookie-banner" role="region" aria-labelledby="cookie-title" tabindex="-1" #panel
         (keydown.escape)="showPreferences ? closePreferences() : null">
-        <h2 id="cookie-title" class="cookie-title">{{ showPreferences ? 'Cookie & ad preferences' : 'Your privacy choices' }}</h2>
+        <h2 id="cookie-title" class="cookie-title">{{ showPreferences ? 'Cookie, ad & analytics preferences' : 'Your privacy choices' }}</h2>
 
         @if (!showPreferences) {
           <p class="cookie-text">
-            This site uses Google AdSense to show ads, which uses cookies. With your OK, ads may be
-            personalized; otherwise only non-personalized ads are shown, or none if you reject.
-            Theme and sign-in data needed for the site to work are always kept.
+            This site uses cookies for ads (Google AdSense) and for analytics (Google Analytics and Microsoft
+            Clarity), which show me how visitors use the site, including recordings of clicks and scrolling,
+            so I can improve it. Ads are personalized only if you accept; "Reject" turns off ads and analytics.
             See the <a routerLink="/privacy" class="cookie-link">Privacy Policy</a>.
           </p>
           <div class="cookie-actions">
@@ -29,6 +30,16 @@ import { ConsentService } from '../../core/services/consent.service';
               <div>
                 <label for="pref-essential">Strictly necessary <span class="cookie-badge">Always on</span></label>
                 <p id="pref-essential-desc">Your theme choice, this consent record and, if you sign in, the Firebase sign-in session.</p>
+              </div>
+            </div>
+            <div class="cookie-pref">
+              <input type="checkbox" id="pref-analytics" name="analytics" [(ngModel)]="analyticsChoice"
+                aria-describedby="pref-analytics-desc" />
+              <div>
+                <label for="pref-analytics">Analytics</label>
+                <p id="pref-analytics-desc">Google Analytics and Microsoft Clarity measure which pages are visited, for how long, from which
+                  country and city, device and referring site, and record clicks, scrolling and mouse movement (form fields are masked).
+                  Used only to improve the site, never for ads.</p>
               </div>
             </div>
             <div class="cookie-pref">
@@ -172,11 +183,12 @@ export class CookieConsentComponent implements OnInit, OnDestroy {
   showPreferences = false;
   adsChoice = true;
   personalizedChoice = false;
+  analyticsChoice = true;
 
   private subs = new Subscription();
   private bannerTimer?: ReturnType<typeof setTimeout>;
 
-  constructor(private consent: ConsentService) {}
+  constructor(private consent: ConsentService, private analytics: AnalyticsService) {}
 
   get gpc(): boolean {
     return this.consent.gpc;
@@ -191,7 +203,9 @@ export class CookieConsentComponent implements OnInit, OnDestroy {
       if (opening) this.focusPanel();
     }));
 
-    if (typeof window !== 'undefined' && !this.consent.hasChosen) {
+    // Also ask visitors who chose before analytics were added to the site
+    const needsAnalyticsChoice = this.analytics.configured && typeof this.consent.state?.analytics !== 'boolean';
+    if (typeof window !== 'undefined' && (!this.consent.hasChosen || needsAnalyticsChoice)) {
       // Short delay so the banner doesn't compete with the first paint
       this.bannerTimer = setTimeout(() => this.consent.showBanner$.next(true), 1200);
     }
@@ -225,13 +239,14 @@ export class CookieConsentComponent implements OnInit, OnDestroy {
   }
 
   savePreferences(): void {
-    this.consent.save(this.adsChoice, this.personalizedChoice && !this.gpc);
+    this.consent.save(this.adsChoice, this.personalizedChoice && !this.gpc, this.analyticsChoice);
   }
 
   private syncChoices(): void {
     const s = this.consent.state;
     this.adsChoice = s ? s.ads : true;
     this.personalizedChoice = s ? s.personalizedAds && !this.gpc : false;
+    this.analyticsChoice = typeof s?.analytics === 'boolean' ? s.analytics : this.analytics.defaultAllowed;
   }
 
   private focusPanel(): void {

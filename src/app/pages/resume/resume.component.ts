@@ -1,5 +1,6 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import { SeoService } from '../../core/seo.service';
+import { AnalyticsService } from '../../core/services/analytics.service';
 
 @Component({
     selector: 'app-resume',
@@ -7,6 +8,7 @@ import { SeoService } from '../../core/seo.service';
     standalone: false
 })
 export class ResumeComponent implements OnInit {
+  private readonly analytics = inject(AnalyticsService);
   copiedLink: boolean = false;
   activeFilter: string = 'all';
 
@@ -40,6 +42,7 @@ export class ResumeComponent implements OnInit {
   }
 
   async copyShareLink(): Promise<void> {
+    this.analytics.track('share', { method: 'copy_link', content_type: 'resume' });
     try {
       const url = typeof window !== 'undefined' ? window.location.href : 'https://www.bhaktipokhrel.com/resume';
       if (navigator.clipboard) {

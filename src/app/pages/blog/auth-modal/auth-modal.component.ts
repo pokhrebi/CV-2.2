@@ -1,7 +1,8 @@
-import { Component, EventEmitter, Output } from '@angular/core';
+import { Component, EventEmitter, Output, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { AuthService } from '../../../core/services/auth.service';
 import { DialogDirective } from '../../../shared/a11y/dialog.directive';
+import { AnalyticsService } from '../../../core/services/analytics.service';
 
 @Component({
     selector: 'app-auth-modal',
@@ -9,6 +10,7 @@ import { DialogDirective } from '../../../shared/a11y/dialog.directive';
     imports: [FormsModule, DialogDirective]
 })
 export class AuthModalComponent {
+  private readonly analytics = inject(AnalyticsService);
   @Output() close = new EventEmitter<void>();
   @Output() authenticated = new EventEmitter<void>();
 
@@ -36,6 +38,7 @@ export class AuthModalComponent {
     this.errorMsg = '';
     try {
       await this.authService.signInWithGoogle();
+      this.analytics.track('login', { method: 'google' });
       this.authenticated.emit();
       this.close.emit();
     } catch (err: any) {
@@ -61,8 +64,10 @@ export class AuthModalComponent {
     try {
       if (this.isRegister) {
         await this.authService.registerWithEmail(this.email, this.password);
+        this.analytics.track('sign_up', { method: 'email' });
       } else {
         await this.authService.signInWithEmail(this.email, this.password);
+        this.analytics.track('login', { method: 'email' });
       }
       this.authenticated.emit();
       this.close.emit();

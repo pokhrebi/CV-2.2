@@ -19,7 +19,7 @@
         <ol>
           <li><a routerLink="/privacy" fragment="summary">Summary</a></li>
           <li><a routerLink="/privacy" fragment="collect">Information collected</a></li>
-          <li><a routerLink="/privacy" fragment="cookies">Cookies, local storage &amp; your ad choices</a></li>
+          <li><a routerLink="/privacy" fragment="cookies">Cookies, local storage &amp; your choices</a></li>
           <li><a routerLink="/privacy" fragment="use">How information is used &amp; legal bases</a></li>
           <li><a routerLink="/privacy" fragment="sharing">Service providers &amp; sharing</a></li>
           <li><a routerLink="/privacy" fragment="public">What is public</a></li>
@@ -41,7 +41,7 @@
           <li>You can read the whole site without an account. Nothing is collected from you directly unless you sign in, comment, vote, write a post or email me.</li>
           <li>The site shows ads from <strong>Google AdSense</strong>. Ads are non-personalized unless you choose "Accept all", and you can turn them off entirely. Change your choice any time with <button type="button" class="inline-link-btn" (click)="consent.openPreferences()">Cookie preferences</button> (also in the footer).</li>
           <li>I do <strong>not</strong> sell your personal information for money. Personalized advertising may count as "sharing" under California law; it is off unless you opt in, and a Global Privacy Control signal always turns it off.</li>
-          <li>I do not use analytics or tracking tools other than what Google AdSense itself does.</li>
+          <li>The site uses <strong>Google Analytics</strong> and <strong>Microsoft Clarity</strong> to understand how visitors use it (pages viewed, time on site, approximate location, device, the site you came from, and recordings of clicks and scrolling) so I can improve it. They are never used for advertising. You can turn analytics off in Cookie preferences; in the EEA, UK and Switzerland they stay off unless you turn them on.</li>
           <li>You can ask for a copy of your data, or for it to be corrected or deleted, by emailing <a href="mailto:myphotosfirst@gmail.com?subject=Privacy%20request">myphotosfirst&#64;gmail.com</a>.</li>
         </ul>
       </section>
@@ -58,6 +58,7 @@
         <h3>b. Information collected automatically</h3>
         <ul>
           <li><strong>Advertising data (Google).</strong> When ads are enabled, Google receives your IP address, device and browser details, the page you are viewing, and cookie or device identifiers, to serve and measure ads and prevent fraud. See <a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener noreferrer">how Google uses information from sites that use its services<span class="sr-only"> (opens in a new tab)</span></a>.</li>
+          <li><strong>Analytics data (Google Analytics 4 and Microsoft Clarity), when analytics are on.</strong> Pages you view and in what order, how long you stay and how far you scroll, the link or search engine that brought you here, buttons and links you click (including the resume download and contact links), site searches, sign-ins and comments (as events, not their content), approximate location (country, region and city, derived from your IP address; Google Analytics does not log or store IP addresses), device type, operating system, browser, screen size and language, page-load speed, and a random identifier stored in a cookie to recognize repeat visits. Microsoft Clarity also records mouse movement, taps, clicks and scrolling to build heatmaps and session replays; text you type into form fields is masked and never recorded. These tools do not tell me your name or email address, and I do not try to identify individual visitors.</li>
           <li><strong>Server and network logs.</strong> The site is hosted on GitHub Pages and routed through Cloudflare. Like any web host, they process your IP address, browser user agent and the URLs requested, to deliver pages and for security. I do not get personal logs from them.</li>
           <li><strong>Fonts and images.</strong> Pages load fonts from Google Fonts and some article images from Unsplash. Your browser sends those services your IP address and browser details when it fetches them.</li>
         </ul>
@@ -65,7 +66,7 @@
       </section>
 
       <section id="cookies" aria-labelledby="h-cookies">
-        <h2 id="h-cookies">3. Cookies, local storage &amp; your ad choices</h2>
+        <h2 id="h-cookies">3. Cookies, local storage &amp; your choices</h2>
         <div class="table-scroll" role="region" aria-label="Cookies and storage used" tabindex="0">
           <table class="policy-table">
             <caption class="sr-only">Cookies and browser storage used by this site</caption>
@@ -77,16 +78,19 @@
               <tr><td><code>bp_consent_v2</code> (local storage)</td><td>This site</td><td>Remembers your cookie and ad choice</td><td>Strictly necessary</td><td>Until you clear it or change it</td></tr>
               <tr><td>Firebase Auth session (IndexedDB)</td><td>Google Firebase</td><td>Keeps you signed in, only if you sign in</td><td>Strictly necessary</td><td>Until you sign out</td></tr>
               <tr><td>Advertising cookies (e.g. <code>__gads</code>, <code>__gpi</code>, <code>IDE</code>)</td><td>Google AdSense</td><td>Serving ads, frequency capping, fraud prevention, measurement and, only if you opt in, personalization</td><td>Advertising</td><td>Up to 13 months (set by Google)</td></tr>
+              <tr><td><code>_ga</code>, <code>_ga_&lt;ID&gt;</code></td><td>Google Analytics</td><td>Tells visits apart and recognizes return visits</td><td>Analytics</td><td>13 months</td></tr>
+              <tr><td><code>_clck</code>, <code>_clsk</code>, <code>CLID</code>, <code>MUID</code>, <code>ANONCHK</code>, <code>SM</code></td><td>Microsoft Clarity</td><td>Links page views into a session for heatmaps and session replays</td><td>Analytics</td><td>1 day to 13 months (set by Microsoft)</td></tr>
               <tr><td>Security cookies (e.g. <code>__cf_bm</code>)</td><td>Cloudflare</td><td>Bot protection</td><td>Strictly necessary</td><td>About 30 minutes</td></tr>
             </tbody>
           </table>
         </div>
         <h3>Your choices</h3>
         <ul>
-          <li><strong>Accept all:</strong> ads are shown and Google may personalize them.</li>
+          <li><strong>Accept all:</strong> analytics are on, ads are shown and Google may personalize them.</li>
+          <li><strong>Analytics:</strong> on by default for visitors outside the EEA, UK and Switzerland (you can switch them off in Cookie preferences at any time); off until you turn them on inside those regions or if your browser sends a Global Privacy Control signal. Switching analytics off stops Google Analytics and Microsoft Clarity and deletes their cookies on this site. You can also install the <a href="https://tools.google.com/dlpage/gaoptout" target="_blank" rel="noopener noreferrer">Google Analytics opt-out add-on<span class="sr-only"> (opens in a new tab)</span></a>.</li>
           <li><strong>No choice yet, or "Customize" with personalization off:</strong> only non-personalized (contextual) ads are shown. Google may still use cookies for frequency capping, fraud prevention and aggregated reporting.</li>
-          <li><strong>Reject non-essential:</strong> no ad requests are made at all.</li>
-          <li><strong>Global Privacy Control:</strong> if your browser sends a GPC signal, personalized ads stay off whatever else you choose.</li>
+          <li><strong>Reject non-essential:</strong> no ad requests are made and analytics are off.</li>
+          <li><strong>Global Privacy Control:</strong> if your browser sends a GPC signal, personalized ads stay off whatever else you choose, and analytics stay off unless you turn them on yourself.</li>
           <li>You can also manage Google ad personalization at <a href="https://adssettings.google.com" target="_blank" rel="noopener noreferrer">Google Ad Settings<span class="sr-only"> (opens in a new tab)</span></a>, opt out of interest-based ads from participating companies at <a href="https://optout.aboutads.info/" target="_blank" rel="noopener noreferrer">aboutads.info<span class="sr-only"> (opens in a new tab)</span></a> or <a href="https://www.youronlinechoices.eu/" target="_blank" rel="noopener noreferrer">youronlinechoices.eu<span class="sr-only"> (opens in a new tab)</span></a>, and block or delete cookies in your browser settings.</li>
         </ul>
         <p>
@@ -100,6 +104,7 @@
         <ul>
           <li><strong>To run the blog</strong> (sign-in, author approval, publishing, comments, votes, moderation). Legal basis: performance of the service you ask for.</li>
           <li><strong>To keep the site secure</strong> and prevent spam and abuse. Legal basis: legitimate interests.</li>
+          <li><strong>To understand and improve the site</strong> (which pages and articles are useful, where visitors come from, where they get stuck, how fast pages load). Legal basis: your consent in the EEA, UK and Switzerland; legitimate interests elsewhere, which you can object to at any time by switching analytics off.</li>
           <li><strong>To show ads</strong> that fund the site. Legal basis: your consent for personalized ads (and, where the law requires it, for any advertising cookies); legitimate interests for non-personalized ads where the law allows.</li>
           <li><strong>To reply to you</strong> when you email me. Legal basis: legitimate interests and your request.</li>
           <li><strong>To meet legal obligations</strong> and enforce these terms.</li>
@@ -111,7 +116,8 @@
         <h2 id="h-sharing">5. Service providers &amp; sharing</h2>
         <p>Personal information is shared only with these providers, which process it to run the site:</p>
         <ul>
-          <li><strong>Google LLC</strong>: Firebase Authentication and Cloud Firestore (accounts and blog data, stored in the United States), Google AdSense (ads) and Google Fonts. See the <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">Google Privacy Policy<span class="sr-only"> (opens in a new tab)</span></a> and <a href="https://firebase.google.com/support/privacy" target="_blank" rel="noopener noreferrer">Firebase privacy information<span class="sr-only"> (opens in a new tab)</span></a>.</li>
+          <li><strong>Google LLC</strong>: Firebase Authentication and Cloud Firestore (accounts and blog data, stored in the United States), Google AdSense (ads), Google Analytics (analytics) and Google Fonts. See the <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">Google Privacy Policy<span class="sr-only"> (opens in a new tab)</span></a> and <a href="https://firebase.google.com/support/privacy" target="_blank" rel="noopener noreferrer">Firebase privacy information<span class="sr-only"> (opens in a new tab)</span></a>.</li>
+          <li><strong>Microsoft Corporation</strong>: Microsoft Clarity (heatmaps and session replays). See the <a href="https://privacy.microsoft.com/privacystatement" target="_blank" rel="noopener noreferrer">Microsoft Privacy Statement<span class="sr-only"> (opens in a new tab)</span></a> and <a href="https://learn.microsoft.com/clarity/setup-and-installation/privacy-disclosure" target="_blank" rel="noopener noreferrer">Clarity privacy disclosure<span class="sr-only"> (opens in a new tab)</span></a>.</li>
           <li><strong>GitHub, Inc.</strong> (GitHub Pages hosting) and <strong>Cloudflare, Inc.</strong> (content delivery and security).</li>
           <li><strong>Unsplash</strong> (some article images).</li>
         </ul>
@@ -137,6 +143,7 @@
           <li><strong>Posts, comments and votes:</strong> kept until you delete them, an administrator removes them, or your account is deleted. You can delete your own comments and posts at any time. Deleting a post also deletes its comments and votes.</li>
           <li><strong>Emails:</strong> kept as long as needed to reply and for my records, normally no longer than 24 months.</li>
           <li><strong>Data in your browser</strong> (theme, consent choice, sign-in session): kept until you sign out or clear your browser storage.</li>
+          <li><strong>Analytics data:</strong> Google Analytics keeps visit-level data for 14 months, then only aggregated reports remain. Microsoft Clarity keeps session replays for 30 days (longer only for a few that I mark as examples, up to 13 months) and heatmaps for up to 13 months.</li>
           <li><strong>Advertising data</strong> is kept by Google under its own retention policies.</li>
         </ul>
         <p>Deleted data may remain in provider backups for a limited time before it is overwritten.</p>
@@ -171,7 +178,8 @@
         </p>
         <ul>
           <li><strong>Identifiers</strong> (name, email, account ID, IP address, cookie IDs), from you and your device, for the purposes in section 4, disclosed to the service providers in section 5;</li>
-          <li><strong>Internet or network activity</strong> (pages viewed, ad interactions), from your device, for ads and security, disclosed to Google and Cloudflare;</li>
+          <li><strong>Internet or network activity</strong> (pages viewed, time on site, clicks, scrolling and session replays, ad interactions), from your device, for analytics, ads and security, disclosed to Google, Microsoft and Cloudflare;</li>
+          <li><strong>Approximate geolocation</strong> (country, region and city derived from IP address), from your device, for analytics, disclosed to Google and Microsoft;</li>
           <li><strong>User-generated content</strong> (posts, comments, votes), from you, for the blog, made public as described in section 6;</li>
           <li><strong>Inferences</strong> used for ad personalization, made by Google, only if you opt in.</li>
         </ul>

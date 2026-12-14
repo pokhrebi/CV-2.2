@@ -1,7 +1,8 @@
-import { Component, OnInit, OnDestroy, HostListener, NgZone } from '@angular/core';
+import { Component, OnInit, OnDestroy, HostListener, NgZone, inject } from '@angular/core';
 import { Router, NavigationEnd } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { filter } from 'rxjs/operators';
+import { AnalyticsService } from '../services/analytics.service';
 
 @Component({
     selector: 'app-navbar',
@@ -9,6 +10,7 @@ import { filter } from 'rxjs/operators';
     standalone: false
 })
 export class NavbarComponent implements OnInit, OnDestroy {
+  private readonly analytics = inject(AnalyticsService);
   menuOpen = false;
   isDark = false;
   scrolled = false;
@@ -150,6 +152,7 @@ export class NavbarComponent implements OnInit, OnDestroy {
 
   toggleTheme(): void {
     this.isDark = !this.isDark;
+    this.analytics.track('theme_change', { theme: this.isDark ? 'dark' : 'light' });
     if (this.isDark) {
       document.documentElement.setAttribute('data-theme', 'dark');
       localStorage.setItem('theme', 'dark');

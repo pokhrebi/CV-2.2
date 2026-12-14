@@ -1,5 +1,6 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import { SeoService } from '../../core/seo.service';
+import { AnalyticsService } from '../../core/services/analytics.service';
 
 export type ProjectFilter = 'all' | 'saas' | 'mobile';
 export type TrackCmTab = 'analytics' | 'builder' | 'leads';
@@ -85,6 +86,7 @@ export interface ProjectDetailModal {
     standalone: false
 })
 export class ProjectsComponent implements OnInit {
+  private readonly analytics = inject(AnalyticsService);
   activeFilter: ProjectFilter = 'all';
 
   // --- Tech Badges with Language & Framework Icons ---
@@ -383,6 +385,7 @@ export class ProjectsComponent implements OnInit {
 
   // --- Modal Methods ---
   openProjectModal(key: 'trackcm' | 'goldtracker'): void {
+    this.analytics.track('select_content', { content_type: 'project', item_id: key });
     this.expandedProject = key;
     if (typeof document !== 'undefined') {
       document.body.style.overflow = 'hidden';

@@ -1,10 +1,11 @@
-import { Component, OnInit, OnDestroy } from '@angular/core';
+import { Component, OnInit, OnDestroy, inject } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { SeoService } from '../../../core/seo.service';
 import { FirebaseService } from '../../../core/services/firebase.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { BlogPost, ArticleComment } from '../../../core/models/blog.model';
+import { AnalyticsService } from '../../../core/services/analytics.service';
 
 export interface ContentSegment {
   type: 'h2' | 'h3' | 'quote' | 'code' | 'paragraph' | 'ad';
@@ -22,6 +23,7 @@ export interface ContentSegment {
     standalone: false
 })
 export class BlogPostDetailComponent implements OnInit, OnDestroy {
+  private readonly analytics = inject(AnalyticsService);
   post: BlogPost | null = null;
   contentSegments: ContentSegment[] = [];
   isLoading = true;
@@ -152,6 +154,7 @@ export class BlogPostDetailComponent implements OnInit, OnDestroy {
 
     this.voteAuthWarning = '';
     this.isVoting = true;
+    this.analytics.track('vote', { direction, item_id: this.post.id });
 
     // Optimistic UI updates
     const prevVote = this.userVote;
@@ -220,6 +223,7 @@ export class BlogPostDetailComponent implements OnInit, OnDestroy {
     try {
       const newComment = await this.firebaseService.addComment(this.post.id, clean);
       this.comments.push(newComment);
+      this.analytics.track('post_comment', { item_id: this.post.id });
       this.newCommentText = '';
       if (this.post) {
         this.post.commentsCount = (this.post.commentsCount || 0) + 1;
@@ -457,6 +461,11 @@ export class BlogPostDetailComponent implements OnInit, OnDestroy {
   }
 
   shareArticle(): void {
+    this.analytics.track('share', {
+      method: typeof navigator.share === 'function' ? 'native_share' : 'copy_link',
+      content_type: 'article',
+      item_id: this.post?.id
+    });
     if (navigator.share && this.post) {
       navigator.share({
         title: this.post.title,

@@ -1,3 +1,9 @@
 export const environment = {
-  production: true
+  production: true,
+  analytics: {
+    /** Google Analytics 4 measurement ID, e.g. 'G-ABC123XYZ'. Empty = GA off. */
+    ga4MeasurementId: '',
+    /** Microsoft Clarity project ID, e.g. 'abcd1234ef'. Empty = Clarity off. */
+    clarityProjectId: ''
+  }
 };

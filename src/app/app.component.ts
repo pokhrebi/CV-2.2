@@ -3,6 +3,7 @@ import { Router, NavigationEnd } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { filter } from 'rxjs/operators';
 import { SessionService } from './core/services/session.service';
+import { AnalyticsService } from './core/services/analytics.service';
 
 @Component({
     selector: 'app-root',
@@ -22,10 +23,16 @@ export class AppComponent implements OnInit, OnDestroy {
   private authModalRef?: ComponentRef<any>;
   private modalSub?: Subscription;
 
-  constructor(private session: SessionService, private zone: NgZone, private router: Router) {}
+  constructor(
+    private session: SessionService,
+    private zone: NgZone,
+    private router: Router,
+    private analytics: AnalyticsService
+  ) {}
 
   ngOnInit(): void {
     document.body.classList.add('page-loaded');
+    this.analytics.init();
 
     // Scroll work runs outside Angular: a @HostListener('window:scroll') would run change
     // detection for the whole app on every scroll event, which causes visible jank.

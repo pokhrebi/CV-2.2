@@ -7,11 +7,14 @@ export interface ConsentState {
   ads: boolean;
   /** Allow ads personalized from the visitor's browsing history (interest-based ads). */
   personalizedAds: boolean;
+  /** Site analytics (Google Analytics 4, Microsoft Clarity). Missing = no choice made yet. */
+  analytics?: boolean;
   updatedAt: string;
 }
 
 /**
- * Stores the visitor's advertising/cookie choice and applies it to Google AdSense.
+ * Stores the visitor's advertising, analytics and cookie choices and applies the ad choice to Google AdSense
+ * (AnalyticsService applies the analytics choice).
  *
  * Until a choice is made, only non-personalized (contextual) ads are requested.
  * "Reject" pauses all ad requests. A Global Privacy Control signal is treated as
@@ -50,18 +53,19 @@ export class ConsentService {
   }
 
   acceptAll(): void {
-    this.save(true, true);
+    this.save(true, true, true);
   }
 
   rejectNonEssential(): void {
-    this.save(false, false);
+    this.save(false, false, false);
   }
 
-  save(ads: boolean, personalizedAds: boolean): void {
+  save(ads: boolean, personalizedAds: boolean, analytics?: boolean): void {
     const state: ConsentState = {
       version: 2,
       ads,
       personalizedAds: ads && personalizedAds,
+      analytics: typeof analytics === 'boolean' ? analytics : this.state?.analytics,
       updatedAt: new Date().toISOString()
     };
     try {

@@ -1,8 +1,9 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import { SeoService } from '../../../core/seo.service';
 import { FirebaseService } from '../../../core/services/firebase.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { BlogPost } from '../../../core/models/blog.model';
+import { AnalyticsService } from '../../../core/services/analytics.service';
 
 export type BlogFilterTab = 'all' | 'top-ranked' | 'most-discussed' | 'public' | 'scheduled' | 'private';
 
@@ -12,6 +13,7 @@ export type BlogFilterTab = 'all' | 'top-ranked' | 'most-discussed' | 'public' |
     standalone: false
 })
 export class BlogListComponent implements OnInit {
+  private readonly analytics = inject(AnalyticsService);
   posts: BlogPost[] = [];
   filteredPosts: BlogPost[] = [];
   isLoading = true;
@@ -96,6 +98,7 @@ export class BlogListComponent implements OnInit {
   }
 
   onSearchChange(): void {
+    this.analytics.trackSearch(this.searchQuery);
     this.applyFilter();
   }
 
