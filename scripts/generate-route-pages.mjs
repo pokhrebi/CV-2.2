@@ -107,13 +107,16 @@ async function readFirestorePosts() {
 /** Ids of built-in posts an admin deleted or replaced (see FirebaseService.hideBaselineItem). */
 async function readHiddenBaselineIds() {
   const { projectId, databaseId, apiKey } = FIRESTORE;
-  const url = `https://firestore.googleapis.com/v1/projects/${projectId}/databases/${databaseId}/documents/hiddenBaseline?key=${apiKey}&pageSize=300`;
+  // A query (runQuery), not the REST list endpoint: Firestore rules refuse REST ListDocuments here.
+  const url = `https://firestore.googleapis.com/v1/projects/${projectId}/databases/${databaseId}/documents:runQuery?key=${apiKey}`;
+  const body = { structuredQuery: { from: [{ collectionId: 'hiddenBaseline' }], limit: 1000 } };
   try {
-    const res = await fetch(url, { signal: AbortSignal.timeout(10000) });
+    const res = await fetch(url, { method: 'POST', body: JSON.stringify(body), signal: AbortSignal.timeout(10000) });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const json = await res.json();
-    return new Set((json.documents || []).map((d) => d.name.split('/').pop()));
-  } catch {
+    const rows = await res.json();
+    return new Set(rows.filter((r) => r.document).map((r) => r.document.name.split('/').pop()));
+  } catch (err) {
+    console.warn(`[route-pages] Could not read hiddenBaseline (${err.message}); deleted built-in posts may stay in the sitemap.`);
     return new Set();
   }
 }
