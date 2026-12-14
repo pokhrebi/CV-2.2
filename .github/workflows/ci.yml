@@ -1,32 +1,29 @@
-# Builds the site and publishes it to GitHub Pages on every push to main.
-# Also rebuilds daily, so new blog posts in Firestore get their pre-rendered page and sitemap entry.
-name: Build and deploy
+# Checks every push and pull request. Deploys are done by Cloudflare (Workers Builds, see wrangler.jsonc),
+# which also runs the unit tests and the build output check before publishing.
+name: CI
 
 on:
   push:
     branches: [main]
-  schedule:
-    - cron: '17 9 * * *'
+  pull_request:
   workflow_dispatch:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
-  group: pages
-  cancel-in-progress: false
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
-  build:
+  check:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
 
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version-file: .node-version
 
       - uses: oven-sh/setup-bun@v2
         with:
@@ -61,23 +58,3 @@ jobs:
           include-hidden-files: true
           if-no-files-found: ignore
           retention-days: 14
-
-      - name: Add Pages files
-        run: |
-          echo "www.bhaktipokhrel.com" > dist/cv-2-2/CNAME
-          touch dist/cv-2-2/.nojekyll
-          rm -f dist/cv-2-2/prerendered-routes.json
-
-      - uses: actions/upload-pages-artifact@v3
-        with:
-          path: dist/cv-2-2
-
-  deploy:
-    needs: build
-    runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - id: deployment
-        uses: actions/deploy-pages@v4

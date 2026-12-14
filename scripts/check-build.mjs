@@ -18,7 +18,7 @@ const SITE = 'https://www.bhaktipokhrel.com';
 const errors = [];
 const fail = (file, msg) => errors.push(`${file}: ${msg}`);
 
-/** The file GitHub Pages serves for a site path such as /about or /blog/x. */
+/** The file Cloudflare serves for a site path such as /about or /blog/x. */
 function fileForPath(path) {
   const clean = decodeURIComponent(path.split(/[?#]/)[0]).replace(/\/+$/, '');
   const candidates = clean === ''

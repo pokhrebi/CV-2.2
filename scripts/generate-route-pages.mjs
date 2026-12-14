@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 /**
- * Post-build step for GitHub Pages hosting (static pre-rendering for search engines).
+ * Post-build step for static hosting on Cloudflare (static pre-rendering for search engines).
  *
- * GitHub Pages only knows about files on disk. Without this step every Angular route other than "/"
+ * Static hosting only knows about files on disk. Without this step every Angular route other than "/"
  * (e.g. /blog, /privacy, /blog/<post>) is served through 404.html with an HTTP 404 status, so Google
  * (Search and the AdSense review crawler) treats those pages as missing.
  *
@@ -357,16 +357,11 @@ async function main() {
   const routes = [...staticRoutes, ...postRoutes];
   for (const route of routes) {
     const html = renderPage(template, route);
-    // GitHub Pages serves /about from about.html with no redirect. A folder (about/index.html) would
-    // first 301-redirect to /about/, which disagrees with the canonical URL.
+    // Cloudflare serves /about from about.html with HTTP 200 and redirects /about.html and /about/
+    // to /about, matching the canonical URL. No about/index.html: that would make /about redirect to /about/.
     const file = join(OUT_DIR, `${route.path}.html`);
     mkdirSync(dirname(file), { recursive: true });
     writeFileSync(file, html);
-    // /blog also has child pages (blog/<post>.html), so its folder exists; cover /blog/ as well
-    if (routes.some((r) => r.path.startsWith(route.path + '/'))) {
-      mkdirSync(join(OUT_DIR, route.path), { recursive: true });
-      writeFileSync(join(OUT_DIR, route.path, 'index.html'), html);
-    }
   }
 
   // Home: static content + latest articles (keeps its own title and JSON-LD from src/index.html)
@@ -374,7 +369,7 @@ async function main() {
     ? `\n<h2>Latest articles</h2>\n<ul>${postRoutes.slice(0, 6).map((pr) => `<li><a href="${pr.path}">${escapeHtml(pr.name)}</a></li>`).join('')}</ul>`
     : '');
   writeFileSync(indexPath, renderPage(template, { path: '/', body: homeBody }));
-  // GitHub Pages serves 404.html for unknown URLs: plain app shell, the app shows the right page
+  // Cloudflare serves 404.html (HTTP 404) for unknown URLs: plain app shell, the app shows the right page
   writeFileSync(join(OUT_DIR, '404.html'), template);
 
   const today = new Date().toISOString().slice(0, 10);

@@ -1,0 +1,16 @@
+# Response headers for Cloudflare static assets (https://developers.cloudflare.com/workers/static-assets/headers/)
+
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  X-Frame-Options: SAMEORIGIN
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
+  Strict-Transport-Security: max-age=31536000
+
+# Self-hosted fonts have content hashes in their names, so they never change
+/media/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# Keep the workers.dev copy out of search results (the real site is www.bhaktipokhrel.com)
+https://:worker.:account.workers.dev/*
+  X-Robots-Tag: noindex

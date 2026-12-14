@@ -1,0 +1,23 @@
+// Cloudflare Workers (static assets) config. Cloudflare builds and deploys from GitHub on every push
+// to main with its default deploy command, `npx wrangler deploy`, which runs build.command first.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // Must match the Worker name in the Cloudflare dashboard
+  "name": "cv-2-2",
+  "compatibility_date": "2026-12-01",
+  // Tests, Angular build, pre-rendered pages, then the output check: a failing step stops the deploy
+  "build": {
+    "command": "bun run test && bun run build && bun run check:build"
+  },
+  "assets": {
+    "directory": "./dist/cv-2-2",
+    // /about serves about.html; /about/ and /about.html redirect to /about (the canonical URL)
+    "html_handling": "drop-trailing-slash",
+    // Unknown URLs get 404.html with HTTP 404
+    "not_found_handling": "404-page"
+  },
+  // cv-2-2.<account>.workers.dev, to check a deploy before the custom domain points here.
+  // Its pages carry canonical links to www.bhaktipokhrel.com and an X-Robots-Tag: noindex (see src/_headers).
+  "workers_dev": true,
+  "preview_urls": false
+}
