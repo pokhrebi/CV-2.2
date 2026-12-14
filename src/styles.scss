@@ -7706,3 +7706,48 @@ app-navbar {
   h3, h4, .section-title { break-after: avoid; page-break-after: avoid; }
   a { color: inherit !important; text-decoration: none !important; border: 0 !important; }
 }
+
+/* Admin: contact-form inbox */
+.message-list { list-style: none; margin: 1rem 0 0; padding: 0; display: flex; flex-direction: column; gap: 0.85rem; }
+.message-card {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 1rem 1.1rem;
+  background: var(--bg);
+}
+.message-card.unread { border-left: 3px solid var(--accent); }
+.message-head { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; align-items: flex-start; }
+.message-subject { font-size: 1rem; margin: 0 0 0.2rem; display: flex; align-items: center; gap: 0.5rem; }
+.message-new {
+  font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em;
+  padding: 0.1rem 0.45rem; border-radius: 999px; background: var(--accent); color: var(--bg);
+}
+.message-from, .message-date { font-size: 0.85rem; color: var(--text-muted); margin: 0; }
+.message-from a { color: var(--text); }
+.message-body { white-space: pre-wrap; overflow-wrap: anywhere; margin: 0.75rem 0; font-size: 0.95rem; line-height: 1.6; }
+.message-actions { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+.message-actions .btn { min-height: 44px; }
+
+/* 404 page */
+.not-found-section { padding: 6rem 0 5rem; min-height: 60vh; }
+.not-found-lead { font-size: 1.1rem; color: var(--text-muted); max-width: 38rem; overflow-wrap: anywhere; }
+.not-found-links { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 2rem; }
+.not-found-links .btn { min-height: 44px; }
+
+/* Projects: private-code note and public-code card */
+.project-code-note {
+  display: inline-flex; align-items: center; gap: 0.35rem; min-height: 44px;
+  font-size: 0.85rem; color: var(--text-muted); text-decoration: underline; text-underline-offset: 3px;
+}
+.project-code-note:hover { color: var(--text); }
+.open-source-card {
+  display: flex; flex-wrap: wrap; gap: 1.5rem 2.5rem; align-items: center; justify-content: space-between;
+  border: 1px solid var(--line); border-radius: var(--radius); padding: 2rem; margin: 4rem 0;
+}
+.open-source-card > div:first-child { flex: 1 1 26rem; }
+.open-source-card h2 { margin: 0.4rem 0 0.75rem; }
+.open-source-card p { color: var(--text-muted); margin: 0; max-width: 40rem; }
+.open-source-links { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+.open-source-links .btn { min-height: 44px; }
+.card-expand-cta-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.25rem; }
+.not-found-section h1 { margin-bottom: 1rem; }

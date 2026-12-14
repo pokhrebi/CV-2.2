@@ -36,13 +36,10 @@ import {
   UploadTaskSnapshot
 } from 'firebase/storage';
 import { BehaviorSubject, Observable } from 'rxjs';
-import { BlogPost, UserProfile, ArticleComment, ArticleVote } from '../models/blog.model';
+import { BlogPost, UserProfile, ArticleComment, ArticleVote, ContactMessage } from '../models/blog.model';
 import { BASELINE_POSTS } from '../models/baseline-posts';
-
-export const ADMIN_EMAILS = [
-  'hamroghar106@gmail.com',
-  'removed@example.com'
-];
+import { FIREBASE_CONFIG } from '../firebase-config';
+import { enableAppCheck } from '../app-check';
 
 export enum OperationType {
   CREATE = 'create',
@@ -70,18 +67,6 @@ export interface FirestoreErrorInfo {
   };
 }
 
-const FIREBASE_CONFIG = {
-  projectId: "project-6c6397b8-aa35-4167-ba7",
-  appId: "1:341306938303:web:4eae16747497c7ce96870a",
-  apiKey: "AIzaSyCaGmUhMpbIGvVHhihe8BlS1NXzDzHcjPc",
-  authDomain: "project-6c6397b8-aa35-4167-ba7.firebaseapp.com",
-  firestoreDatabaseId: "ai-studio-cv22-90648d4e-c5d9-451b-814f-b86c5beaa0e9",
-  storageBucket: "project-6c6397b8-aa35-4167-ba7.firebasestorage.app",
-  messagingSenderId: "341306938303",
-  measurementId: "",
-  oAuthClientId: "341306938303-7jmpsn18q42tp68ah1188u50bqi7l0qq.apps.googleusercontent.com"
-};
-
 @Injectable({
   providedIn: 'root'
 })
@@ -106,6 +91,7 @@ export class FirebaseService {
 
   constructor() {
     this.app = getApps().length ? getApp() : initializeApp(FIREBASE_CONFIG);
+    enableAppCheck(this.app);
     this.auth = getAuth(this.app);
     // Initialize Firestore with custom databaseId if configured
     this.db = FIREBASE_CONFIG.firestoreDatabaseId
@@ -116,17 +102,19 @@ export class FirebaseService {
     this.storage = getStorage(this.app);
 
     onAuthStateChanged(this.auth, async (user) => {
-      this.currentUserSubject.next(user);
+      // Load the profile first: admin status comes from it (role == 'admin'), so it must be
+      // known before anything reacts to the new user
       if (user) {
         try {
-          const profile = await this.syncUserProfile(user);
-          this.userProfileSubject.next(profile);
+          this.userProfileSubject.next(await this.syncUserProfile(user));
         } catch (err) {
           console.warn('Could not sync user profile on auth change:', err);
+          this.userProfileSubject.next(null);
         }
       } else {
         this.userProfileSubject.next(null);
       }
+      this.currentUserSubject.next(user);
     });
 
     this.testConnection();
@@ -140,10 +128,14 @@ export class FirebaseService {
     return this.userProfileSubject.value;
   }
 
+  /**
+   * Administrators are users whose profile has role 'admin' (same check as the Firestore rules).
+   * Only an administrator can change a role, so no email addresses need to live in the code.
+   */
   public isAdmin(user?: User | null): boolean {
     const u = user || this.currentUser;
-    if (!u || !u.email) return false;
-    return ADMIN_EMAILS.includes(u.email.toLowerCase());
+    const profile = this.userProfileSubject.value;
+    return !!u && !!profile && profile.uid === u.uid && profile.role === 'admin';
   }
 
   public isApprovedAuthor(): boolean {
@@ -169,43 +161,33 @@ export class FirebaseService {
     try {
       const userDocRef = doc(this.db, 'users', user.uid);
       const snap = await getDoc(userDocRef);
-      const isAdminUser = this.isAdmin(user);
-
       if (!snap.exists()) {
         const newProfile: UserProfile = {
           uid: user.uid,
           email: user.email || '',
           displayName: user.displayName || user.email?.split('@')[0] || 'Author',
           photoURL: user.photoURL || '',
-          role: isAdminUser ? 'admin' : 'author',
-          status: isAdminUser ? 'approved' : 'pending',
-          approved: isAdminUser,
+          role: 'author',
+          status: 'pending',
+          approved: false,
           createdAt: new Date().toISOString()
         };
         await setDoc(userDocRef, newProfile);
         return newProfile;
       } else {
-        const data = snap.data() as UserProfile;
-        // Auto-promote configured admin if needed
-        if (isAdminUser && (!data.approved || data.role !== 'admin' || data.status !== 'approved')) {
-          const updated = { ...data, role: 'admin' as const, approved: true, status: 'approved' as const };
-          await updateDoc(userDocRef, { role: 'admin', approved: true, status: 'approved' });
-          return updated;
-        }
-        return data;
+        return snap.data() as UserProfile;
       }
     } catch (err) {
       console.warn('Profile sync error in Firestore:', err);
-      // Fallback in-memory profile
-      const isAdminUser = this.isAdmin(user);
+      // Fallback in-memory profile (no admin rights without a saved admin profile)
       return {
         uid: user.uid,
         email: user.email || '',
         displayName: user.displayName || user.email?.split('@')[0] || 'Author',
         photoURL: user.photoURL || '',
-        role: isAdminUser ? 'admin' : 'author',
-        status: isAdminUser ? 'approved' : 'pending',
-        approved: isAdminUser,
+        role: 'author',
+        status: 'pending',
+        approved: false,
         createdAt: new Date().toISOString()
       };
     }
@@ -242,10 +224,52 @@ export class FirebaseService {
         approved,
         status,
         approvedAt: approved ? new Date().toISOString() : null,
-        approvedBy: this.currentUser?.email || 'admin'
+        approvedBy: this.currentUser?.uid || 'admin'
       });
     } catch (error) {
       this.handleFirestoreError(error, OperationType.UPDATE, path);
+    }
+  }
+
+  public async setUserRole(uid: string, role: 'admin' | 'author'): Promise<void> {
+    if (!this.isAdmin()) throw new Error('Only an administrator can change roles.');
+    try {
+      await updateDoc(doc(this.db, 'users', uid), {
+        role,
+        ...(role === 'admin' ? { approved: true, status: 'approved' } : {})
+      });
+    } catch (error) {
+      this.handleFirestoreError(error, OperationType.UPDATE, `users/${uid}`);
+    }
+  }
+
+  // --- Contact-form messages (admins only) ---
+
+  public async getContactMessages(): Promise<ContactMessage[]> {
+    if (!this.isAdmin()) return [];
+    const snap = await getDocs(query(collection(this.db, 'contactMessages'), orderBy('createdAt', 'desc')));
+    return snap.docs.map((d) => {
+      const data: any = d.data();
+      const created = data.createdAt?.toDate ? data.createdAt.toDate().toISOString() : String(data.createdAt || '');
+      return { id: d.id, name: data.name, email: data.email, subject: data.subject, message: data.message, createdAt: created, read: !!data.read };
+    });
+  }
+
+  public async setContactMessageRead(id: string, read: boolean): Promise<void> {
+    if (!this.isAdmin()) throw new Error('Only the administrator can manage messages.');
+    try {
+      await updateDoc(doc(this.db, 'contactMessages', id), { read });
+    } catch (error) {
+      this.handleFirestoreError(error, OperationType.UPDATE, `contactMessages/${id}`);
+    }
+  }
+
+  public async deleteContactMessage(id: string): Promise<void> {
+    if (!this.isAdmin()) throw new Error('Only the administrator can manage messages.');
+    try {
+      await deleteDoc(doc(this.db, 'contactMessages', id));
+    } catch (error) {
+      this.handleFirestoreError(error, OperationType.DELETE, `contactMessages/${id}`);
     }
   }
 
@@ -641,7 +665,6 @@ export class FirebaseService {
       socialLinks: post.socialLinks || [],
       authorId: currentUser.uid,
       authorName: currentUser.displayName || currentUser.email?.split('@')[0] || 'Author',
-      authorEmail: currentUser.email || '',
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString()
     };
@@ -916,7 +939,6 @@ export class FirebaseService {
       postId,
       authorId: user.uid,
       authorName: user.displayName || user.email?.split('@')[0] || 'Community Member',
-      authorEmail: user.email || '',
       authorPhotoUrl: user.photoURL || '',
       content: clean,
       createdAt: new Date().toISOString()

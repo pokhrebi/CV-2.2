@@ -4,5 +4,6 @@ export const environment = {
   analytics: {
     ga4MeasurementId: '',
     clarityProjectId: ''
-  }
+  },
+  appCheckSiteKey: ''
 };

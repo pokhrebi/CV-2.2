@@ -20,14 +20,12 @@ service cloud.firestore {
       return request.auth != null;
     }
 
+    // Administrators are users whose profile has role 'admin'. Profiles are created as 'author' and only an
+    // administrator can change a role (see /users below), so no email addresses are needed here.
     function isAdmin() {
       return isSignedIn() &&
-        'email' in request.auth.token &&
-        request.auth.token.email != null &&
-        (
-          request.auth.token.email.lower() == 'hamroghar106@gmail.com' ||
-          request.auth.token.email.lower() == 'removed@example.com'
-        );
+        exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
     }
 
     // Admins, or users whose profile an admin has approved
@@ -49,7 +47,7 @@ service cloud.firestore {
 
     function isValidBlogPost(data) {
       return data.keys().hasAll(['tenantId', 'title', 'content', 'status', 'authorId', 'createdAt'])
-        && data.keys().hasOnly(['tenantId', 'title', 'description', 'content', 'body', 'imageUrl', 'status', 'scheduledAt', 'scheduledDate', 'sourceLinks', 'socialLinks', 'showAds', 'adSlotId', 'bottomAdSlotId', 'upvotesCount', 'downvotesCount', 'score', 'commentsCount', 'authorId', 'authorName', 'authorEmail', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['tenantId', 'title', 'description', 'content', 'body', 'imageUrl', 'status', 'scheduledAt', 'scheduledDate', 'sourceLinks', 'socialLinks', 'showAds', 'adSlotId', 'bottomAdSlotId', 'upvotesCount', 'downvotesCount', 'score', 'commentsCount', 'authorId', 'authorName', 'createdAt', 'updatedAt'])
         && data.tenantId is string && data.tenantId.size() > 0 && data.tenantId.size() <= 64
         && data.title is string && data.title.size() > 0 && data.title.size() <= 300
         && data.content is string && data.content.size() > 0 && data.content.size() <= 50000
@@ -62,7 +60,6 @@ service cloud.firestore {
         && (!('scheduledAt' in data) || (data.scheduledAt is string && data.scheduledAt.size() <= 64))
         && (!('scheduledDate' in data) || (data.scheduledDate is string && data.scheduledDate.size() <= 64))
         && (!('authorName' in data) || (data.authorName is string && data.authorName.size() <= 128))
-        && (!('authorEmail' in data) || (data.authorEmail is string && data.authorEmail.size() <= 128))
         && (!('updatedAt' in data) || (data.updatedAt is string && data.updatedAt.size() <= 64))
         && (!('sourceLinks' in data) || (data.sourceLinks is list && data.sourceLinks.size() <= 10))
         && (!('socialLinks' in data) || (data.socialLinks is list && data.socialLinks.size() <= 10))
@@ -77,7 +74,7 @@ service cloud.firestore {
 
     function isValidComment(data, postId) {
       return data.keys().hasAll(['id', 'postId', 'authorId', 'authorName', 'content', 'createdAt'])
-        && data.keys().hasOnly(['id', 'postId', 'authorId', 'authorName', 'authorEmail', 'authorPhotoUrl', 'content', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'postId', 'authorId', 'authorName', 'authorPhotoUrl', 'content', 'createdAt', 'updatedAt'])
         && data.authorId == request.auth.uid
         && data.postId == postId
         && data.content is string && data.content.size() > 0 && data.content.size() <= 2000
@@ -150,6 +147,21 @@ service cloud.firestore {
         && incoming().keys().hasOnly(['kind', 'hiddenBy', 'hiddenAt'])
         && (incoming().kind == 'post' || incoming().kind == 'comment');
       allow delete: if isAdmin();
+    }
+
+    // Contact-form messages: anyone may send a valid one; only admins can read, mark read or delete
+    match /contactMessages/{messageId} {
+      allow create: if incoming().keys().hasOnly(['name', 'email', 'subject', 'message', 'createdAt', 'read'])
+        && incoming().keys().hasAll(['name', 'email', 'subject', 'message', 'createdAt', 'read'])
+        && incoming().name is string && incoming().name.size() > 0 && incoming().name.size() <= 100
+        && incoming().email is string && incoming().email.size() <= 200
+        && incoming().email.matches('^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$')
+        && incoming().subject is string && incoming().subject.size() > 0 && incoming().subject.size() <= 200
+        && incoming().message is string && incoming().message.size() > 0 && incoming().message.size() <= 5000
+        && incoming().createdAt == request.time
+        && incoming().read == false;
+      allow read, delete: if isAdmin();
+      allow update: if isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly(['read']) && incoming().read is bool;
     }
 
     // User Profiles & Author Approvals

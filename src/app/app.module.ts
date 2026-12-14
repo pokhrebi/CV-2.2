@@ -13,6 +13,7 @@ import { ResumeComponent } from './pages/resume/resume.component';
 import { ContactComponent } from './pages/contact/contact.component';
 import { PrivacyComponent } from './pages/privacy/privacy.component';
 import { CookieConsentComponent } from './shared/cookie-consent/cookie-consent.component';
+import { NotFoundComponent } from './pages/not-found/not-found.component';
 import { SkillsChartComponent } from './pages/about/skills-chart/skills-chart.component';
 import { DialogDirective } from './shared/a11y/dialog.directive';
 
@@ -29,7 +30,8 @@ import { DialogDirective } from './shared/a11y/dialog.directive';
     ContactComponent,
     PrivacyComponent,
     CookieConsentComponent,
-    SkillsChartComponent
+    SkillsChartComponent,
+    NotFoundComponent
   ],
   imports: [
     BrowserModule,

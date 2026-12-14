@@ -7,7 +7,7 @@ import { Title, Meta } from '@angular/platform-browser';
 })
 export class SeoService {
   private readonly defaultBaseUrl = 'https://www.bhaktipokhrel.com';
-  private readonly defaultImage = 'https://www.bhaktipokhrel.com/assets/bhaktipo.png';
+  private readonly defaultImage = 'https://www.bhaktipokhrel.com/assets/og-card.png';
 
   constructor(
     private title: Title,
@@ -52,8 +52,8 @@ export class SeoService {
     this.meta.updateTag({ property: 'og:image', content: img });
     this.meta.updateTag({ property: 'og:image:secure_url', content: img });
     if (img === this.defaultImage) {
-      this.meta.updateTag({ property: 'og:image:width', content: '408' });
-      this.meta.updateTag({ property: 'og:image:height', content: '408' });
+      this.meta.updateTag({ property: 'og:image:width', content: '1200' });
+      this.meta.updateTag({ property: 'og:image:height', content: '630' });
     } else {
       this.meta.removeTag("property='og:image:width'");
       this.meta.removeTag("property='og:image:height'");
@@ -62,7 +62,7 @@ export class SeoService {
     this.meta.updateTag({ property: 'og:locale', content: 'en_US' });
 
     // 4. Twitter / X Card Meta
-    this.meta.updateTag({ name: 'twitter:card', content: img === this.defaultImage ? 'summary' : 'summary_large_image' });
+    this.meta.updateTag({ name: 'twitter:card', content: 'summary_large_image' });
     this.meta.updateTag({ name: 'twitter:title', content: title });
     this.meta.updateTag({ name: 'twitter:description', content: description });
     this.meta.updateTag({ name: 'twitter:image', content: img });

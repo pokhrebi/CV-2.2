@@ -28,18 +28,6 @@ export interface UserSession {
   token?: string;
 }
 
-const FIREBASE_CONFIG = {
-  projectId: "project-6c6397b8-aa35-4167-ba7",
-  appId: "1:341306938303:web:4eae16747497c7ce96870a",
-  apiKey: "AIzaSyCaGmUhMpbIGvVHhihe8BlS1NXzDzHcjPc",
-  authDomain: "project-6c6397b8-aa35-4167-ba7.firebaseapp.com",
-  firestoreDatabaseId: "ai-studio-cv22-90648d4e-c5d9-451b-814f-b86c5beaa0e9",
-  storageBucket: "project-6c6397b8-aa35-4167-ba7.firebasestorage.app",
-  messagingSenderId: "341306938303",
-  measurementId: "",
-  oAuthClientId: "341306938303-7jmpsn18q42tp68ah1188u50bqi7l0qq.apps.googleusercontent.com"
-};
-
 @Injectable({
   providedIn: 'root'
 })
@@ -117,7 +105,7 @@ export class AuthService {
   }
 
   public get isAdmin(): boolean {
-    return this.checkIsAdmin(this.currentUser) || this.firebaseService.isAdmin();
+    return this.firebaseService.isAdmin();
   }
 
   // --- Authentication Actions ---
@@ -240,13 +228,7 @@ export class AuthService {
    * Evaluates if current user has Admin privileges for the Blog Admin Panel
    */
   private checkIsAdmin(user: User | null): boolean {
-    if (!user || !user.email) return false;
-    // Authorized admin emails
-    const adminEmails = [
-      'hamroghar106@gmail.com',
-      'removed@example.com'
-    ];
-    return adminEmails.includes(user.email.toLowerCase());
+    return !!user && this.firebaseService.isAdmin(user);
   }
 
   /**

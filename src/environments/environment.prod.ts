@@ -5,5 +5,7 @@ export const environment = {
     ga4MeasurementId: '',
     /** Microsoft Clarity project ID, e.g. 'abcd1234ef'. Empty = Clarity off. */
     clarityProjectId: ''
-  }
+  },
+  /** reCAPTCHA v3 site key registered for Firebase App Check. Empty = App Check off. */
+  appCheckSiteKey: ''
 };

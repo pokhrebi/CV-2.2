@@ -68,3 +68,14 @@ export interface UserProfile {
   approvedBy?: string;
 }
 
+
+/** A message sent through the site's contact form (Firestore `contactMessages`). */
+export interface ContactMessage {
+  id: string;
+  name: string;
+  email: string;
+  subject: string;
+  message: string;
+  createdAt: string;
+  read: boolean;
+}

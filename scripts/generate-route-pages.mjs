@@ -35,6 +35,8 @@ const FIRESTORE = {
   databaseId: 'ai-studio-cv22-90648d4e-c5d9-451b-814f-b86c5beaa0e9',
   apiKey: 'AIzaSyCaGmUhMpbIGvVHhihe8BlS1NXzDzHcjPc'
 };
+// The API key only accepts requests that come from the site (Google Cloud key restriction)
+const FIRESTORE_HEADERS = { 'Content-Type': 'application/json', Referer: `${SITE}/` };
 
 // Keep titles/descriptions in sync with the seo.update(...) calls in each page component.
 // `template`: an Angular template with static text that is copied into the page as plain HTML.
@@ -113,7 +115,7 @@ async function readFirestorePosts() {
     }
   };
   try {
-    const res = await fetch(url, { method: 'POST', body: JSON.stringify(body), signal: AbortSignal.timeout(10000) });
+    const res = await fetch(url, { method: 'POST', headers: FIRESTORE_HEADERS, body: JSON.stringify(body), signal: AbortSignal.timeout(10000) });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const rows = await res.json();
     return rows
@@ -132,7 +134,7 @@ async function readHiddenBaselineIds() {
   const url = `https://firestore.googleapis.com/v1/projects/${projectId}/databases/${databaseId}/documents:runQuery?key=${apiKey}`;
   const body = { structuredQuery: { from: [{ collectionId: 'hiddenBaseline' }], limit: 1000 } };
   try {
-    const res = await fetch(url, { method: 'POST', body: JSON.stringify(body), signal: AbortSignal.timeout(10000) });
+    const res = await fetch(url, { method: 'POST', headers: FIRESTORE_HEADERS, body: JSON.stringify(body), signal: AbortSignal.timeout(10000) });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const rows = await res.json();
     return new Set(rows.filter((r) => r.document).map((r) => r.document.name.split('/').pop()));
@@ -278,7 +280,7 @@ async function main() {
     const published = isoDate(p.createdAt);
     const modified = isoDate(p.updatedAt) || published;
     const description = p.description || p.content.replace(/\s+/g, ' ').slice(0, 160);
-    const image = p.imageUrl && p.imageUrl.startsWith('http') ? p.imageUrl : `${SITE}/assets/bhaktipo.png`;
+    const image = p.imageUrl && p.imageUrl.startsWith('http') ? p.imageUrl : `${SITE}/assets/og-card.png`;
     const isOwner = !p.authorName || p.authorName === 'Bhakti Pokhrel';
     const author = isOwner ? { '@id': PERSON_ID } : { '@type': 'Person', name: p.authorName };
     const sources = (p.sourceLinks || []).filter((s) => s && s.url);

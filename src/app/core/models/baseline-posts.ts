@@ -143,7 +143,6 @@ By combining .NET 8's native AOT capabilities, clean architectural boundaries vi
     commentsCount: 0,
     authorId: 'author-bhakti',
     authorName: 'Bhakti Pokhrel',
-    authorEmail: 'removed@example.com',
     createdAt: '2026-09-15T10:00:00.000Z',
     updatedAt: '2026-09-15T10:00:00.000Z',
     sourceLinks: [
@@ -258,7 +257,6 @@ By bootstrapping without \`provideZoneChangeDetection()\` and using \`provideExp
     commentsCount: 0,
     authorId: 'author-bhakti',
     authorName: 'Bhakti Pokhrel',
-    authorEmail: 'removed@example.com',
     createdAt: '2026-09-22T14:30:00.000Z',
     updatedAt: '2026-09-22T14:30:00.000Z',
     sourceLinks: [
@@ -386,7 +384,6 @@ Relational database tuning in high-throughput environments requires disciplined 
     commentsCount: 0,
     authorId: 'author-bhakti',
     authorName: 'Bhakti Pokhrel',
-    authorEmail: 'removed@example.com',
     createdAt: '2026-09-29T16:00:00.000Z',
     updatedAt: '2026-09-29T16:00:00.000Z',
     sourceLinks: [

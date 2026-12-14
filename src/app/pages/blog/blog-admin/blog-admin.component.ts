@@ -1,6 +1,6 @@
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { Subscription } from 'rxjs';
-import { BlogPost, UserProfile } from '../../../core/models/blog.model';
+import { BlogPost, UserProfile, ContactMessage } from '../../../core/models/blog.model';
 import { FirebaseService } from '../../../core/services/firebase.service';
 import { AuthService } from '../../../core/services/auth.service';
 
@@ -11,7 +11,12 @@ import { AuthService } from '../../../core/services/auth.service';
 })
 export class BlogAdminComponent implements OnInit, OnDestroy {
   // Navigation Tabs: Articles vs Author Approvals
-  activeSection: 'posts' | 'authors' = 'posts';
+  activeSection: 'posts' | 'authors' | 'messages' = 'posts';
+
+  // Contact-form inbox
+  messages: ContactMessage[] = [];
+  isLoadingMessages = false;
+  messagesError = '';
 
   // State
   allPosts: BlogPost[] = [];
@@ -57,9 +62,11 @@ export class BlogAdminComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     this.loadPosts();
     this.loadUsers();
+    this.loadMessages();
     this.authSub = this.authService.currentUser$.subscribe(() => {
       this.loadPosts();
       this.loadUsers();
+      this.loadMessages();
     });
   }
 
@@ -401,6 +408,73 @@ export class BlogAdminComponent implements OnInit, OnDestroy {
       this.showToast(`Revoked author posting permissions for ${user.displayName || user.email}.`);
     } catch (err: any) {
       this.errorMsg = err?.message || 'Failed to revoke author.';
+    } finally {
+      this.isLoading = false;
+    }
+  }
+
+  // --- Contact-form messages ---
+
+  get unreadMessagesCount(): number {
+    return this.messages.filter((m) => !m.read).length;
+  }
+
+  async loadMessages(): Promise<void> {
+    if (!this.authService.isAdmin) return;
+    this.isLoadingMessages = true;
+    this.messagesError = '';
+    try {
+      this.messages = await this.firebaseService.getContactMessages();
+    } catch (err: any) {
+      console.error('Failed to load messages:', err);
+      this.messagesError = 'Could not load messages. Try Refresh.';
+    } finally {
+      this.isLoadingMessages = false;
+    }
+  }
+
+  async toggleMessageRead(msg: ContactMessage): Promise<void> {
+    try {
+      await this.firebaseService.setContactMessageRead(msg.id, !msg.read);
+      msg.read = !msg.read;
+    } catch (err: any) {
+      this.errorMsg = err?.message || 'Could not update the message.';
+    }
+  }
+
+  /** Opening the reply also marks the message read. */
+  replyTo(msg: ContactMessage): void {
+    if (!msg.read) this.toggleMessageRead(msg);
+  }
+
+  replyHref(msg: ContactMessage): string {
+    return `mailto:${encodeURIComponent(msg.email)}?subject=${encodeURIComponent('Re: ' + msg.subject)}`;
+  }
+
+  async deleteMessage(msg: ContactMessage): Promise<void> {
+    if (!confirm(`Delete the message from ${msg.name}? This cannot be undone.`)) return;
+    try {
+      await this.firebaseService.deleteContactMessage(msg.id);
+      this.messages = this.messages.filter((m) => m.id !== msg.id);
+      this.showToast('Message deleted.');
+    } catch (err: any) {
+      this.errorMsg = err?.message || 'Could not delete the message.';
+    }
+  }
+
+  /** Gives another account full admin rights (only an admin can do this; enforced by Firestore rules). */
+  async makeAdmin(user: UserProfile): Promise<void> {
+    const who = user.displayName || user.email;
+    if (!confirm(`Make ${who} an administrator? They will be able to manage all posts, authors and messages.`)) return;
+    this.isLoading = true;
+    try {
+      await this.firebaseService.setUserRole(user.uid, 'admin');
+      user.role = 'admin';
+      user.approved = true;
+      user.status = 'approved';
+      this.showToast(`${who} is now an administrator.`);
+    } catch (err: any) {
+      this.errorMsg = err?.message || 'Could not change the role.';
     } finally {
       this.isLoading = false;
     }
