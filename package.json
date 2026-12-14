@@ -6,7 +6,8 @@
     "ng": "ng",
     "start": "ng serve --host 0.0.0.0 --port 3000 --disable-host-check --live-reload false",
     "dev": "ng serve --host 0.0.0.0 --port 3000 --disable-host-check --live-reload false",
-    "build": "ng build --configuration production",
+    "build": "ng build --configuration production && node scripts/generate-route-pages.mjs dist/cv-2-2",
+    "route-pages": "node scripts/generate-route-pages.mjs",
     "watch": "ng build --watch --configuration development",
     "lint": "tsc --noEmit"
   },

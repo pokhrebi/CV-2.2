@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy, HostListener } from '@angular/core';
+import { Component, OnInit, OnDestroy, HostListener, NgZone } from '@angular/core';
 import { Router, NavigationEnd } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { filter } from 'rxjs/operators';
@@ -12,8 +12,16 @@ export class NavbarComponent implements OnInit, OnDestroy {
   isDark = false;
   scrolled = false;
   private routerSub?: Subscription;
+  private lockedScrollY = 0;
+  private scrollLocked = false;
+  private readonly onScroll = () => this.checkScroll();
+  private readonly onResize = () => {
+    if (window.innerWidth > 860 && this.menuOpen) {
+      this.zone.run(() => this.closeMenu());
+    }
+  };
 
-  constructor(private router: Router) {}
+  constructor(private router: Router, private zone: NgZone) {}
 
   ngOnInit(): void {
     const saved = localStorage.getItem('theme');
@@ -32,24 +40,21 @@ export class NavbarComponent implements OnInit, OnDestroy {
         this.closeMenu();
       });
 
-    this.checkScroll();
+    this.scrolled = window.scrollY > 16;
+
+    // Listen outside Angular so scrolling doesn't run change detection for the whole app;
+    // only re-enter when the navbar's 'scrolled' state actually flips.
+    this.zone.runOutsideAngular(() => {
+      window.addEventListener('scroll', this.onScroll, { passive: true });
+      window.addEventListener('resize', this.onResize, { passive: true });
+    });
   }
 
   ngOnDestroy(): void {
     this.routerSub?.unsubscribe();
-    document.body.style.overflow = '';
-  }
-
-  @HostListener('window:scroll')
-  onWindowScroll(): void {
-    this.checkScroll();
-  }
-
-  @HostListener('window:resize')
-  onResize(): void {
-    if (window.innerWidth > 860 && this.menuOpen) {
-      this.closeMenu();
-    }
+    window.removeEventListener('scroll', this.onScroll);
+    window.removeEventListener('resize', this.onResize);
+    this.unlockScroll(false);
   }
 
   @HostListener('window:keydown.escape')
@@ -60,28 +65,58 @@ export class NavbarComponent implements OnInit, OnDestroy {
   }
 
   private checkScroll(): void {
-    if (typeof window !== 'undefined') {
-      this.scrolled = window.scrollY > 16;
+    const scrolled = window.scrollY > 16;
+    if (scrolled !== this.scrolled) {
+      this.zone.run(() => (this.scrolled = scrolled));
     }
   }
 
   toggleMenu(): void {
-    this.menuOpen = !this.menuOpen;
-    if (typeof document !== 'undefined') {
-      document.body.style.overflow = this.menuOpen ? 'hidden' : '';
-      if (this.menuOpen) {
-        document.body.classList.add('mobile-menu-active');
-      } else {
-        document.body.classList.remove('mobile-menu-active');
-      }
+    if (this.menuOpen) {
+      this.closeMenu();
+      return;
     }
+    this.menuOpen = true;
+    this.lockScroll();
   }
 
   closeMenu(): void {
     this.menuOpen = false;
-    if (typeof document !== 'undefined') {
-      document.body.style.overflow = '';
-      document.body.classList.remove('mobile-menu-active');
+    this.unlockScroll(true);
+  }
+
+  /**
+   * Freeze the page behind the open menu. overflow:hidden alone is ignored by iOS Safari,
+   * so the body is pinned with position:fixed at the current offset and restored on close.
+   */
+  private lockScroll(): void {
+    if (typeof document === 'undefined' || this.scrollLocked) return;
+    this.scrollLocked = true;
+    this.lockedScrollY = window.scrollY;
+    const body = document.body;
+    document.documentElement.classList.add('scroll-locked');
+    body.classList.add('mobile-menu-active');
+    body.style.position = 'fixed';
+    body.style.top = `-${this.lockedScrollY}px`;
+    body.style.left = '0';
+    body.style.right = '0';
+    body.style.width = '100%';
+  }
+
+  private unlockScroll(restorePosition: boolean): void {
+    if (typeof document === 'undefined' || !this.scrollLocked) return;
+    this.scrollLocked = false;
+    const body = document.body;
+    document.documentElement.classList.remove('scroll-locked');
+    body.classList.remove('mobile-menu-active');
+    body.style.position = '';
+    body.style.top = '';
+    body.style.left = '';
+    body.style.right = '';
+    body.style.width = '';
+    if (restorePosition) {
+      // Jump back instantly (html has smooth scrolling) to where the reader was
+      window.scrollTo({ top: this.lockedScrollY, left: 0, behavior: 'instant' as ScrollBehavior });
     }
   }
 

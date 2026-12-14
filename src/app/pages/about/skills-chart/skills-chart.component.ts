@@ -4,7 +4,6 @@ import {
   ViewChild,
   AfterViewInit,
   OnDestroy,
-  HostListener,
   ChangeDetectionStrategy,
   ChangeDetectorRef
 } from '@angular/core';
@@ -555,7 +554,6 @@ export class SkillsChartComponent implements AfterViewInit, OnDestroy {
     }
   ];
 
-  private resizeObserver?: ResizeObserver;
   private mutationObserver?: MutationObserver;
 
   constructor(private cdr: ChangeDetectorRef) {}
@@ -563,37 +561,30 @@ export class SkillsChartComponent implements AfterViewInit, OnDestroy {
   ngAfterViewInit(): void {
     this.renderChart();
 
-    if (typeof ResizeObserver !== 'undefined' && this.chartContainer) {
-      this.resizeObserver = new ResizeObserver(() => {
-        this.renderChart();
-      });
-      this.resizeObserver.observe(this.chartContainer.nativeElement);
-    }
+    // No resize handling: both charts use a fixed viewBox and scale with their container.
+    // Redrawing on resize rebuilt the SVG every time the mobile address bar showed/hid while
+    // scrolling, which made the page jump.
 
-    // Observe theme switch ([data-theme="dark"]) to redraw colors cleanly
+    // Redraw only when the theme actually changes (colors are baked into the SVG)
     if (typeof MutationObserver !== 'undefined') {
+      let lastTheme = document.documentElement.getAttribute('data-theme');
       this.mutationObserver = new MutationObserver(() => {
+        const theme = document.documentElement.getAttribute('data-theme');
+        if (theme === lastTheme) return;
+        lastTheme = theme;
         this.renderChart();
       });
       this.mutationObserver.observe(document.documentElement, {
         attributes: true,
-        attributeFilter: ['data-theme', 'class']
+        attributeFilter: ['data-theme']
       });
     }
   }
 
   ngOnDestroy(): void {
-    if (this.resizeObserver) {
-      this.resizeObserver.disconnect();
-    }
     if (this.mutationObserver) {
       this.mutationObserver.disconnect();
     }
-  }
-
-  @HostListener('window:resize')
-  onResize(): void {
-    this.renderChart();
   }
 
   setViewMode(mode: 'radar' | 'bar'): void {
