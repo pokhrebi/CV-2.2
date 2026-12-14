@@ -8,11 +8,8 @@
 /dist/
 /.angular/
 
-# Ignore built site artifacts (we deploy from CI)
-## Pages build output is committed in docs/
-# (GitHub Pages deploys from main/docs)
-# Do NOT ignore docs anymore
-# /docs/
+# The site is built and deployed by GitHub Actions (.github/workflows/deploy.yml); no build output is committed
+/docs/
 
 
 # Node modules
