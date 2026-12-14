@@ -23,8 +23,8 @@ export class ResumeComponent implements OnInit {
 
   ngOnInit(): void {
     this.seo.update(
-      'Resume — Bhakti Pokhrel | Software Engineer II & Full-Stack Developer',
-      'Professional resume of Bhakti Pokhrel: Software Engineer II specializing in Angular, TypeScript, C#, .NET 8, Microsoft Azure, and SQL Server. View complete experience, skills, and certifications.',
+      'Resume — Bhakti Pokhrel | Software Engineer II, Full-Stack Developer',
+      'Resume of Bhakti Pokhrel, Software Engineer II: experience at MedPace and Emerson, skills in Angular, TypeScript, C#, .NET, Azure and SQL Server, certifications and education.',
       '/resume'
     );
   }

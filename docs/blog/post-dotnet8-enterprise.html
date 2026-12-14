@@ -42,21 +42,18 @@
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8493367997657434" crossorigin="anonymous"></script>
 
   <!-- Open Graph / Facebook / LinkedIn / Slack / Discord / iMessage -->
-  <meta property="og:type" content="website">
+  <meta property="og:type" content="article">
   <meta property="og:site_name" content="Bhakti Pokhrel — Software Engineer">
   <meta property="og:title" content="Architecting High-Throughput Clinical Trial Systems with .NET 8, C#, and Azure | Bhakti Pokhrel Blog">
   <meta property="og:description" content="A deep dive into distributed systems engineering for enterprise healthcare: CQRS with MediatR, event-driven messaging on Azure Service Bus, and resilient data partitioning.">
   <meta property="og:url" content="https://www.bhaktipokhrel.com/blog/post-dotnet8-enterprise">
   <meta property="og:image" content="https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&amp;fit=crop&amp;w=1200&amp;q=80">
   <meta property="og:image:secure_url" content="https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&amp;fit=crop&amp;w=1200&amp;q=80">
-  <meta property="og:image:type" content="image/png">
-  <meta property="og:image:width" content="1200">
-  <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Bhakti Pokhrel — Software Engineer Portfolio">
   <meta property="og:locale" content="en_US">
 
   <!-- Twitter / X Card Meta Tags -->
-  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:card" content="summary">
   <meta name="twitter:title" content="Architecting High-Throughput Clinical Trial Systems with .NET 8, C#, and Azure | Bhakti Pokhrel Blog">
   <meta name="twitter:description" content="A deep dive into distributed systems engineering for enterprise healthcare: CQRS with MediatR, event-driven messaging on Azure Service Bus, and resilient data partitioning.">
   <meta name="twitter:image" content="https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&amp;fit=crop&amp;w=1200&amp;q=80">
@@ -166,9 +163,74 @@
       }
     }, true);
   </script>
-<style>*,*:before,*:after{box-sizing:border-box;margin:0;padding:0}html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;text-size-adjust:100%;overflow-x:clip;overflow-y:scroll}:root{--sat:env(safe-area-inset-top, 0px);--sab:env(safe-area-inset-bottom, 0px);--sal:env(safe-area-inset-left, 0px);--sar:env(safe-area-inset-right, 0px);--bg:#ffffff;--bg-alt:#fafaf8;--text:#111111;--text-muted:#6b6b6b;--line:#e8e6e2;--accent:#111111;--accent-soft:#f2f0ec;--radius:4px;--font-sans:"Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;--font-serif:"Fraunces", "Playfair Display", Georgia, "Times New Roman", serif;--container:1160px;--container-narrow:760px;--ease:cubic-bezier(.2, .7, .2, 1);--ease-spring:cubic-bezier(.175, .885, .32, 1.15);--ease-smooth:cubic-bezier(.16, 1, .3, 1)}body{font-family:var(--font-sans);font-size:16px;line-height:1.65;color:var(--text);background:var(--bg);-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;min-height:100vh;min-height:100svh;overflow-x:clip;overflow-wrap:break-word;opacity:0;transition:opacity .5s var(--ease),background .3s ease,color .3s ease}@media print{body{background:#fff!important;color:#111!important;font-size:11pt!important;line-height:1.45!important}}.scroll-progress{position:fixed;top:0;left:0;height:2px;background:var(--text);z-index:200;width:100%;transform:scaleX(0);transform-origin:left center;will-change:transform;pointer-events:none}@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important}body{transform:none;opacity:1}}@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto!important}*,*:before,*:after{animation-iteration-count:1!important;scroll-behavior:auto!important}}</style><link rel="stylesheet" href="styles-RYQHNOQM.css" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="styles-RYQHNOQM.css"></noscript></head>
+<style>*,*:before,*:after{box-sizing:border-box;margin:0;padding:0}html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;text-size-adjust:100%;overflow-x:clip;overflow-y:scroll}:root{--sat:env(safe-area-inset-top, 0px);--sab:env(safe-area-inset-bottom, 0px);--sal:env(safe-area-inset-left, 0px);--sar:env(safe-area-inset-right, 0px);--bg:#ffffff;--bg-alt:#fafaf8;--text:#111111;--text-muted:#6b6b6b;--line:#e8e6e2;--accent:#111111;--accent-soft:#f2f0ec;--radius:4px;--font-sans:"Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;--font-serif:"Fraunces", "Playfair Display", Georgia, "Times New Roman", serif;--container:1160px;--container-narrow:760px;--ease:cubic-bezier(.2, .7, .2, 1);--ease-spring:cubic-bezier(.175, .885, .32, 1.15);--ease-smooth:cubic-bezier(.16, 1, .3, 1)}body{font-family:var(--font-sans);font-size:16px;line-height:1.65;color:var(--text);background:var(--bg);-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;min-height:100vh;min-height:100svh;overflow-x:clip;overflow-wrap:break-word;opacity:0;transition:opacity .5s var(--ease),background .3s ease,color .3s ease}@media print{body{background:#fff!important;color:#111!important;font-size:11pt!important;line-height:1.45!important}}.scroll-progress{position:fixed;top:0;left:0;height:2px;background:var(--text);z-index:200;width:100%;transform:scaleX(0);transform-origin:left center;will-change:transform;pointer-events:none}@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important}body{transform:none;opacity:1}}@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto!important}*,*:before,*:after{animation-iteration-count:1!important;scroll-behavior:auto!important}}</style><link rel="stylesheet" href="styles-GA2WUJ2R.css" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="styles-GA2WUJ2R.css"></noscript>  <meta property="article:published_time" content="2026-09-15T10:00:00.000Z" />
+  <meta property="article:modified_time" content="2026-09-15T10:00:00.000Z" />
+  <meta property="article:author" content="Bhakti Pokhrel" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BlogPosting","@id":"https://www.bhaktipokhrel.com/blog/post-dotnet8-enterprise#article","mainEntityOfPage":"https://www.bhaktipokhrel.com/blog/post-dotnet8-enterprise","url":"https://www.bhaktipokhrel.com/blog/post-dotnet8-enterprise","headline":"Architecting High-Throughput Clinical Trial Systems with .NET 8, C#, and Azure","description":"A deep dive into distributed systems engineering for enterprise healthcare: CQRS with MediatR, event-driven messaging on Azure Service Bus, and resilient data partitioning.","image":["https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&w=1200&q=80"],"datePublished":"2026-09-15T10:00:00.000Z","dateModified":"2026-09-15T10:00:00.000Z","author":{"@id":"https://www.bhaktipokhrel.com/#person"},"publisher":{"@id":"https://www.bhaktipokhrel.com/#person"},"isPartOf":{"@id":"https://www.bhaktipokhrel.com/blog#blog"},"wordCount":361,"inLanguage":"en-US","citation":["https://learn.microsoft.com/azure/architecture/patterns/cqrs","https://github.com/jbogard/MediatR"]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.bhaktipokhrel.com/"},{"@type":"ListItem","position":2,"name":"Blog","item":"https://www.bhaktipokhrel.com/blog"},{"@type":"ListItem","position":3,"name":"Architecting High-Throughput Clinical Trial Systems with .NET 8, C#, and Azure","item":"https://www.bhaktipokhrel.com/blog/post-dotnet8-enterprise"}]}]}</script>
+</head>
 <body>
   <div class="scroll-progress" id="scrollProgress"></div>
-  <app-root></app-root>
-<script src="polyfills-5FDKUQTZ.js" type="module"></script><script src="main-REZPCZS3.js" type="module"></script></body>
+  <app-root><div data-prerendered>
+<nav aria-label="Main"><a href="/">Bhakti Pokhrel</a> · <a href="/about">About</a> · <a href="/projects">Projects</a> · <a href="/blog">Blog</a> · <a href="/resume">Resume</a> · <a href="/contact">Contact</a></nav>
+<main>
+<article>
+<p><a href="/blog">Blog</a></p>
+<h1>Architecting High-Throughput Clinical Trial Systems with .NET 8, C#, and Azure</h1>
+<p>A deep dive into distributed systems engineering for enterprise healthcare: CQRS with MediatR, event-driven messaging on Azure Service Bus, and resilient data partitioning.</p>
+<p>By <a href="/about">Bhakti Pokhrel</a> · <time datetime="2026-09-15T10:00:00.000Z">September 15, 2026</time> · 2 min read</p>
+<img src="https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&amp;fit=crop&amp;w=1200&amp;q=80" alt="Architecting High-Throughput Clinical Trial Systems with .NET 8, C#, and Azure">
+<h2>Architectural Overview</h2>
+<p>Building mission-critical enterprise systems in regulated healthcare and clinical trials demands uncompromising reliability, strict auditing, and sub-second query latency across millions of subject records. In this article, I examine the architecture we developed utilizing .NET 8, C#, MediatR CQRS, and Microsoft Azure cloud primitives.</p>
+<h3>The Challenge: High-Concurrence Data Capture</h3>
+<p>Clinical research databases ingest real-time laboratory panels, vitals telemetry, and regulatory adverse event reports from global study sites. The architectural requirements mandated:
+1. Zero data loss during regional cloud network partitions.
+2. Complete audit traceability complying with 21 CFR Part 11 and HIPAA.
+3. Sub-200ms p99 response times for site investigators submitting subject visits.</p>
+<pre><code>public class RecordSubjectVisitCommand : IRequest&lt;Result&lt;Guid&gt;&gt;
+{
+    public Guid StudyId { get; init; }
+    public Guid SubjectId { get; init; }
+    public DateTime VisitDate { get; init; }
+    public Dictionary&lt;string, decimal&gt; Biomarkers { get; init; } = new();
+}</code></pre>
+<h3>CQRS and Pipeline Behaviors with MediatR</h3>
+<p>To decouple write mutations from analytical queries, we instituted Command Query Responsibility Segregation (CQRS). Each incoming command passes through an immutable pipeline of validation, security authorization, and structured audit telemetry:</p>
+<pre><code>public class AuditLoggingBehavior&lt;TRequest, TResponse&gt; : IPipelineBehavior&lt;TRequest, TResponse&gt;
+    where TRequest : IRequest&lt;TResponse&gt;
+{
+    private readonly IAuditLogger _auditLogger;
+    private readonly ICurrentUserService _currentUser;
+
+    public async Task&lt;TResponse&gt; Handle(TRequest request, RequestHandlerDelegate&lt;TResponse&gt; next, CancellationToken ct)
+    {
+        var correlationId = Guid.NewGuid();
+        var startTime = Stopwatch.GetTimestamp();
+
+        var response = await next();
+
+        var elapsed = Stopwatch.GetElapsedTime(startTime);
+        await _auditLogger.RecordAsync(new AuditEntry(
+            CorrelationId: correlationId,
+            User: _currentUser.UserId,
+            Command: typeof(TRequest).Name,
+            DurationMs: elapsed.TotalMilliseconds,
+            Timestamp: DateTime.UtcNow
+        ), ct);
+
+        return response;
+    }
+}</code></pre>
+<h3>Asynchronous Event Ingestion via Azure Service Bus</h3>
+<p>Instead of direct synchronous database writes from client devices, mutations are enqueued onto Azure Service Bus topics partitioned by StudyId. Worker microservices consume from duplicate-detection-enabled subscriptions, ensuring idempotent processing even under network retry storms.</p>
+<h3>Optimistic Concurrency and Read Replicas</h3>
+<p>For read-heavy dashboards (study monitoring, enrollment curves), queries are dispatched to read-only replicas using Entity Framework Core's `AsNoTrackingWithIdentityResolution()`. Optimistic concurrency tokens (`RowVersion` / `xmin`) prevent race conditions during concurrent coordinator reviews.</p>
+<h3>Conclusion</h3>
+<p>By combining .NET 8's native AOT capabilities, clean architectural boundaries via CQRS, and resilient cloud queueing on Azure, enterprise SaaS platforms achieve both statutory compliance and blistering performance.</p>
+<h2>Sources</h2>
+<ul><li><a href="https://learn.microsoft.com/azure/architecture/patterns/cqrs">Microsoft Learn: CQRS Pattern</a></li><li><a href="https://github.com/jbogard/MediatR">MediatR Documentation</a></li></ul>
+</article>
+</main>
+<footer><p>© 2026 Bhakti Pokhrel · <a href="/privacy">Privacy Policy</a></p></footer>
+</div></app-root>
+<script src="polyfills-5FDKUQTZ.js" type="module"></script><script src="main-G6R6RLLT.js" type="module"></script></body>
 </html>

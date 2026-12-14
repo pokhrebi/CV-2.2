@@ -47,8 +47,8 @@ export class BlogListComponent implements OnInit {
 
   ngOnInit(): void {
     this.seoService.update(
-      'Engineering & Systems Blog | Bhakti Pokhrel',
-      'Technical insights, architectural deep dives, full-stack SaaS distributed systems, and native iOS development patterns.',
+      'Software Engineering Blog — .NET, Angular, Azure & SQL Server | Bhakti Pokhrel',
+      'Practical software engineering articles by Bhakti Pokhrel: .NET and C# architecture, Angular, Azure cloud, SQL Server performance, SaaS systems and AI in software development.',
       '/blog'
     );
 

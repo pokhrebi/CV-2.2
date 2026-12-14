@@ -48,16 +48,13 @@
       </div>
     </div>
   </div>
-  <div class="footer-meta-row" style="margin-top: 2rem; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem; font-size: 0.85rem; color: var(--text-muted); border-top: 1px solid var(--line); padding-top: 1.5rem;">
-    <p class="footer-copy" style="margin: 0;">© {{ currentYear }} Bhakti Pokhrel. Crafted with care.</p>
-    <div class="footer-legal-links" style="display: flex; gap: 1rem; align-items: center;">
-      <a routerLink="/privacy" style="color: var(--text-muted); font-size: 0.8rem; border-bottom: 1px dotted var(--line);">Privacy Policy</a>
-      <span aria-hidden="true" style="opacity: 0.3;">·</span>
-      <button type="button" class="footer-consent-btn" (click)="consent.openPreferences()" style="background:none;border:0;padding:0;cursor:pointer;color: var(--text-muted); font-size: 0.8rem; border-bottom: 1px dotted var(--line);">Cookie preferences</button>
-      <span aria-hidden="true" style="opacity: 0.3;">·</span>
-      <a routerLink="/privacy" fragment="accessibility" style="color: var(--text-muted); font-size: 0.8rem; border-bottom: 1px dotted var(--line);">Accessibility</a>
-      <span aria-hidden="true" style="opacity: 0.3;">·</span>
-      <a href="/ads.txt" style="color: var(--text-muted); font-size: 0.8rem; border-bottom: 1px dotted var(--line);">ads.txt</a>
-    </div>
+  <div class="footer-meta-row">
+    <p class="footer-copy">© {{ currentYear }} Bhakti Pokhrel. Crafted with care.</p>
+    <nav class="footer-legal-links" aria-label="Legal">
+      <a routerLink="/privacy">Privacy Policy</a>
+      <button type="button" class="footer-consent-btn" (click)="consent.openPreferences()">Cookie preferences</button>
+      <a routerLink="/privacy" fragment="accessibility">Accessibility</a>
+      <a href="/ads.txt">ads.txt</a>
+    </nav>
   </div>
 </footer>

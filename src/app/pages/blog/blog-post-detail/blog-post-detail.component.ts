@@ -99,6 +99,7 @@ export class BlogPostDetailComponent implements OnInit, OnDestroy {
         `/blog/${id}`,
         this.post.imageUrl
       );
+      this.setArticleStructuredData(id);
 
       // Load comments and current user vote in parallel
       await Promise.all([
@@ -368,6 +369,47 @@ export class BlogPostDetailComponent implements OnInit, OnDestroy {
     });
 
     return result;
+  }
+
+  /** schema.org BlogPosting + breadcrumbs, so posts published after the last build still get rich results. */
+  private setArticleStructuredData(id: string): void {
+    if (!this.post) return;
+    const site = 'https://www.bhaktipokhrel.com';
+    const url = `${site}/blog/${id}`;
+    const toIso = (s?: string) => (s && !isNaN(Date.parse(s)) ? new Date(s).toISOString() : undefined);
+    const published = toIso(this.post.createdAt);
+    const modified = toIso(this.post.updatedAt) || published;
+    const isOwner = !this.post.authorName || this.post.authorName === 'Bhakti Pokhrel';
+    const author = isOwner ? { '@id': `${site}/#person` } : { '@type': 'Person', name: this.post.authorName };
+    const words = this.post.content ? this.post.content.trim().split(/\s+/).length : 0;
+    this.seoService.setArticleMeta(published, modified, this.post.authorName || 'Bhakti Pokhrel');
+    this.seoService.setStructuredData({
+      '@graph': [
+        {
+          '@type': 'BlogPosting',
+          '@id': `${url}#article`,
+          mainEntityOfPage: url,
+          url,
+          headline: this.post.title.slice(0, 110),
+          description: this.post.description || this.post.content.slice(0, 160),
+          image: [this.post.imageUrl || `${site}/assets/bhaktipo.png`],
+          datePublished: published,
+          dateModified: modified,
+          author,
+          publisher: { '@id': `${site}/#person` },
+          wordCount: words,
+          inLanguage: 'en-US'
+        },
+        {
+          '@type': 'BreadcrumbList',
+          itemListElement: [
+            { '@type': 'ListItem', position: 1, name: 'Home', item: `${site}/` },
+            { '@type': 'ListItem', position: 2, name: 'Blog', item: `${site}/blog` },
+            { '@type': 'ListItem', position: 3, name: this.post.title, item: url }
+          ]
+        }
+      ]
+    }, `${url}#article`);
   }
 
   /** True for the post's author or an administrator: they get Edit / Delete controls. */

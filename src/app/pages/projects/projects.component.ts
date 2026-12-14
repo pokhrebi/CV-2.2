@@ -371,8 +371,8 @@ export class ProjectsComponent implements OnInit {
 
   ngOnInit(): void {
     this.seo.update(
-      'Selected Work & Software Projects — Bhakti Pokhrel | Software Engineer',
-      'Explore interactive software engineering projects by Bhakti Pokhrel: TrackCM (multi-tenant SaaS campaign & conversion platform) and GoldTracker (native SwiftUI iOS app).',
+      'Software Projects — Bhakti Pokhrel | Full-Stack SaaS & iOS',
+      'Software projects by Bhakti Pokhrel: TrackCM, a multi-tenant SaaS campaign and conversion platform (Angular, .NET 8, Azure), and GoldTracker, a native SwiftUI iOS app.',
       '/projects'
     );
   }

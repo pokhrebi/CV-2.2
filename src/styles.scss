@@ -6535,25 +6535,20 @@ app-navbar {
     width: 100% !important;
     padding: 0.75rem 1rem 0.75rem 2.5rem !important;
   }
+  /* Wrap the blog filters instead of a sideways-scrolling row that hid options off-screen */
   .blog-filter-tabs {
     display: flex !important;
-    overflow-x: auto !important;
-    -webkit-overflow-scrolling: touch !important;
-    flex-wrap: nowrap !important;
-    gap: 0.45rem !important;
-    padding-bottom: 0.35rem !important;
-    scrollbar-width: none !important;
+    flex-wrap: wrap !important;
+    overflow: visible !important;
+    gap: 0.5rem !important;
     width: 100% !important;
-    mask-image: linear-gradient(to right, black 90%, transparent 100%);
-    -webkit-mask-image: linear-gradient(to right, black 90%, transparent 100%);
   }
-  .blog-filter-tabs::-webkit-scrollbar { display: none !important; }
   .filter-pill {
     flex-shrink: 0 !important;
     white-space: nowrap !important;
     font-size: 0.82rem !important;
     padding: 0.45rem 0.85rem !important;
-    min-height: 38px !important;
+    min-height: 44px !important;
   }
   .tenant-selector-pill {
     width: 100% !important;
@@ -6648,7 +6643,7 @@ app-navbar {
   }
   .blog-post-page {
     padding-top: 1rem;
-    padding-bottom: calc(var(--sab, 0px) + 6.5rem) !important;
+    padding-bottom: 1rem !important; /* <main> already clears the bottom dock */
   }
   .post-title {
     font-size: clamp(1.85rem, 6.5vw, 2.5rem);
@@ -7504,4 +7499,134 @@ app-navbar {
 .inline-link-btn {
   background: none; border: 0; padding: 0; font: inherit; color: inherit;
   text-decoration: underline; text-underline-offset: 2px; cursor: pointer;
+}
+
+/* ==========================================================================
+   BLOG: MOBILE & TOUCH
+   The global `section { padding: … }` rule was adding up to 6rem of empty
+   space around every blog block, so blog sections set their own spacing.
+   ========================================================================== */
+.blog-hero { padding-top: 0; }
+.blog-toolbar-section,
+.blog-grid-section { padding: 0; }
+.post-sources-section { padding: 0; margin-bottom: 2rem; }
+.comments-section { padding-bottom: 0; }
+
+.blog-filter-tabs .filter-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  white-space: nowrap;
+  flex-shrink: 0;
+  min-height: 44px;
+}
+.blog-filter-tabs .filter-pill svg { flex-shrink: 0; }
+
+.clear-search-btn {
+  min-width: 44px;
+  min-height: 44px;
+  right: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+@media (max-width: 860px) {
+  .blog-page { padding: 1.25rem 1rem 2rem; }
+  .blog-post-page { padding-left: 0; padding-right: 0; }
+  .blog-hero { padding-bottom: 1.25rem; margin-bottom: 1.25rem; }
+  .blog-header-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; }
+  .blog-toolbar-section { margin-bottom: 1.5rem; }
+  .blog-toolbar-wrap { flex-direction: column; align-items: stretch; gap: 0.85rem; }
+  .search-box-wrap { flex: 0 0 auto; }
+  /* 16px stops iOS Safari zooming the page when the field is focused */
+  .blog-search-input,
+  .comment-textarea,
+  .comments-section textarea,
+  .editor-input, .editor-textarea, .editor-select,
+  .admin-search-input, .admin-select { font-size: 16px; }
+  .blog-search-input { min-height: 46px; }
+
+  /* Wrap instead of scrolling sideways, so no option is hidden off-screen */
+  .blog-filter-tabs { flex-wrap: wrap; overflow: visible; gap: 0.5rem; }
+  .blog-filter-tabs .filter-pill { flex: 1 1 auto; padding: 0.5rem 0.9rem; font-size: 0.82rem; }
+  .filter-pill:hover { transform: none; }
+
+  .blog-grid { grid-template-columns: 1fr; gap: 1.25rem; }
+  .card-title { font-size: 1.3rem; line-height: 1.25; }
+  .card-bottom-row { gap: 0.75rem; flex-wrap: wrap; }
+  .author-info { flex: 1 1 auto; text-align: right; min-width: 0; overflow-wrap: anywhere; }
+
+  /* Touch targets ≥ 44px (WCAG 2.5.8 / Apple HIG) */
+  .card-ranking-controls { gap: 0.15rem; }
+  .card-ranking-controls .card-vote-btn,
+  .article-header-ranking .vote-btn { width: 44px; height: 44px; }
+  .vote-pill-btn,
+  .card-btn-edit, .card-btn-delete,
+  .delete-comment-btn,
+  .share-btn,
+  .comments-count-pill,
+  .source-link,
+  .social-link-card,
+  .post-comment-btn,
+  .btn-signin-cta { min-height: 44px; }
+  .card-btn-delete, .delete-comment-btn, .share-btn { min-width: 44px; justify-content: center; }
+  .comments-count-pill { display: inline-flex; align-items: center; padding: 0 0.85rem; }
+  .back-link { min-height: 44px; display: inline-flex; align-items: center; gap: 0.4rem; }
+  .footer-seamless-signin-btn { min-height: 44px; padding: 0 0.5rem; }
+  .footer-legal-links { flex-wrap: wrap; row-gap: 0.25rem; }
+  .footer-legal-links a, .footer-legal-links button { min-height: 44px; display: inline-flex; align-items: center; }
+
+  /* Article page */
+  .detail-nav-bar { gap: 0.75rem; }
+  .post-title { font-size: clamp(1.75rem, 7.5vw, 2.4rem); line-height: 1.15; overflow-wrap: break-word; }
+  .post-lead { font-size: 1.05rem; }
+  .post-byline { flex-wrap: wrap; row-gap: 0.85rem; }
+  .article-header-ranking { margin-left: 0; }
+  .ranking-vote-controls { flex-wrap: wrap; gap: 0.5rem; }
+  .post-article img, .post-article video, .post-article iframe { max-width: 100%; height: auto; }
+  .post-article table { display: block; max-width: 100%; overflow-x: auto; }
+  .post-article p, .post-article li { overflow-wrap: break-word; }
+  .article-code-pre { font-size: 0.8rem; padding: 0.9rem 1rem; max-width: 100%; }
+  .post-socials-section, .article-ranking-box { padding: 1.1rem; }
+  .comments-guest-cta-card { flex-direction: column; align-items: stretch; text-align: left; }
+  .comments-guest-cta-card .btn { width: 100%; justify-content: center; }
+}
+
+/* Footer legal row */
+.footer-meta-row {
+  max-width: var(--container);
+  margin: 2rem auto 0;
+  padding: 1.5rem 1.5rem 0;
+  border-top: 1px solid var(--line);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem 1.5rem;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+.footer-copy { margin: 0; }
+.footer-legal-links { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 1.25rem; }
+.footer-legal-links a,
+.footer-legal-links button {
+  background: none;
+  border: 0;
+  border-bottom: 1px dotted var(--line);
+  padding: 0;
+  font: inherit;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+.footer-legal-links a:hover,
+.footer-legal-links button:hover { color: var(--text); }
+
+@media (max-width: 860px) {
+  .blog-post-page { padding-top: 1rem; padding-bottom: 1rem; }
+  .footer-meta-row { justify-content: center; text-align: center; padding: 1.25rem 1rem 0; }
+  .footer-legal-links { justify-content: center; gap: 0 1.25rem; }
+  .footer-legal-links a, .footer-legal-links button { border-bottom: 0; text-decoration: underline dotted; text-underline-offset: 3px; }
 }
