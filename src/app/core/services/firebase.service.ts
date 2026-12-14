@@ -37,7 +37,7 @@ import {
 } from 'firebase/storage';
 import { BehaviorSubject, Observable } from 'rxjs';
 import { BlogPost, UserProfile, ArticleComment, ArticleVote } from '../models/blog.model';
-import { BASELINE_POSTS, BASELINE_COMMENTS } from '../models/baseline-posts';
+import { BASELINE_POSTS } from '../models/baseline-posts';
 
 export const ADMIN_EMAILS = [
   'hamroghar106@gmail.com',
@@ -477,10 +477,6 @@ export class FirebaseService {
     return BASELINE_POSTS.some((p) => p.id === id);
   }
 
-  private isBaselineComment(postId: string, commentId: string): boolean {
-    return (BASELINE_COMMENTS[postId] || []).some((c) => c.id === commentId);
-  }
-
   /** Admins and the post's own author may manage (edit / delete) a post. */
   public canManagePost(post: BlogPost | null | undefined): boolean {
     const user = this.currentUser;
@@ -883,18 +879,8 @@ export class FirebaseService {
         commentsList.push({ ...data, id: data.id || d.id });
       });
     } catch (err) {
-      console.warn('Could not read comments from Firestore, serving community comments:', err);
+      console.warn('Could not read comments from Firestore:', err);
     }
-
-    // Include baseline community comments unless an admin removed them
-    const baseline = BASELINE_COMMENTS[postId] || [];
-    const hidden = baseline.length ? await this.getHiddenBaselineIds() : new Set<string>();
-    baseline.forEach((c) => {
-      if (!seenIds.has(c.id) && !hidden.has(c.id)) {
-        seenIds.add(c.id);
-        commentsList.push(c);
-      }
-    });
 
     // Also include any local comments in session cache
     const local = this.localCommentsCache.get(postId) || [];
@@ -974,15 +960,7 @@ export class FirebaseService {
     }
 
     try {
-      if (this.isBaselineComment(postId, commentId)) {
-        // Built-in comments live in code; admins hide them instead
-        if (!this.isAdmin(user)) {
-          throw new Error('Only an administrator can remove this comment.');
-        }
-        await this.hideBaselineItem(commentId, 'comment');
-      } else {
-        await deleteDoc(doc(this.db, 'posts', postId, 'comments', commentId));
-      }
+      await deleteDoc(doc(this.db, 'posts', postId, 'comments', commentId));
 
       const currentList = this.localCommentsCache.get(postId) || [];
       this.localCommentsCache.set(postId, currentList.filter(c => c.id !== commentId));
