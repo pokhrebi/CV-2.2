@@ -62,7 +62,6 @@ import { ConsentService } from '../../core/services/consent.service';
       text-transform: uppercase;
       font-weight: 600;
       color: var(--text-muted);
-      opacity: 0.85;
       display: inline-flex;
       align-items: center;
     }
@@ -70,7 +69,6 @@ import { ConsentService } from '../../core/services/consent.service';
     .ad-unit-info {
       font-size: 0.65rem;
       color: var(--text-muted);
-      opacity: 0.7;
       border-bottom: 1px dotted var(--line);
       transition: opacity 0.2s ease, color 0.2s ease;
       text-decoration: none;

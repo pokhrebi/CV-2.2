@@ -35,8 +35,31 @@ jobs:
       - name: Install dependencies
         run: bun install --frozen-lockfile
 
+      - name: Type check
+        run: bun run lint
+
+      - name: Unit tests
+        run: bun run test
+
       - name: Build (Angular + pre-rendered pages + sitemap)
         run: bun run build
+
+      # Every page has title/description/canonical/h1 and valid JSON-LD; no broken links; sitemap and feed complete
+      - name: Check build output
+        run: bun run check:build
+
+      # Accessibility and SEO scores must stay high (see lighthouserc.json); reports kept as an artifact
+      - name: Lighthouse
+        run: bun run lighthouse
+
+      - name: Upload Lighthouse reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lighthouse-reports
+          path: .lighthouseci
+          if-no-files-found: ignore
+          retention-days: 14
 
       - name: Add Pages files
         run: |

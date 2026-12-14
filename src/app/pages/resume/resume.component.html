@@ -52,12 +52,13 @@
     </div>
 
     <!-- Quick Filter Tabs (Screen Only) -->
-    <div class="resume-nav-tabs reveal" role="tablist" aria-label="Resume Sections">
+    <div class="resume-nav-tabs reveal" role="group" aria-label="Show resume sections">
       @for (tab of filterTabs; track tab) {
         <button
           type="button"
           class="tab-btn"
           [class.active]="activeFilter === tab.id"
+          [attr.aria-pressed]="activeFilter === tab.id"
           (click)="setFilter(tab.id)">
           {{ tab.label }}
         </button>

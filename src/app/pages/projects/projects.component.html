@@ -186,7 +186,7 @@
                     <header class="dash-header">
                       <div>
                         <div class="dash-crumbs">Workspace › {{ tenants[activeTenantIndex].name }} › Overview</div>
-                        <h4 class="dash-title">Campaign Attribution</h4>
+                        <p class="dash-title">Campaign Attribution</p>
                       </div>
                       <div class="dash-actions">
                         <button
@@ -304,7 +304,7 @@
                     <header class="dash-header">
                       <div>
                         <div class="dash-crumbs">Page CMS › Dynamic Section Composition</div>
-                        <h4 class="dash-title">Visual Block Hydration</h4>
+                        <p class="dash-title">Visual Block Hydration</p>
                       </div>
                       <div class="dash-actions">
                         <button class="chip primary" (click)="simulateLeadCapture()">
@@ -397,7 +397,7 @@
                     <header class="dash-header">
                       <div>
                         <div class="dash-crumbs">Leads CRM › Ingested Pipeline</div>
-                        <h4 class="dash-title">{{ tenants[activeTenantIndex].name }} ({{ tenants[activeTenantIndex].leads }} total)</h4>
+                        <p class="dash-title">{{ tenants[activeTenantIndex].name }} ({{ tenants[activeTenantIndex].leads }} total)</p>
                       </div>
                       <div class="dash-actions">
                         <button class="chip primary" (click)="simulateLeadCapture()">
@@ -455,10 +455,10 @@
                 </button>
               </div>
             </div>
-            <h3 class="proj-main-title clickable-title" (click)="openProjectModal('trackcm')">
+            <h2 class="proj-main-title clickable-title" (click)="openProjectModal('trackcm')">
               TrackCM
               <span class="title-expand-icon" aria-hidden="true">↗</span>
-            </h3>
+            </h2>
             <p class="proj-lead-desc">
               <strong>TrackCM</strong> is an enterprise multi-tenant Campaign &amp; Conversion Intelligence Platform. It provides marketing and growth engineering teams with visual drag-and-drop landing page composition, automated lead capture pipelines, and sub-second analytics attribution while maintaining rigorous tenant data isolation.
             </p>
@@ -646,10 +646,10 @@
                 </button>
               </div>
             </div>
-            <h3 class="proj-main-title clickable-title" (click)="openProjectModal('goldtracker')">
+            <h2 class="proj-main-title clickable-title" (click)="openProjectModal('goldtracker')">
               GoldTracker
               <span class="title-expand-icon" aria-hidden="true">↗</span>
-            </h3>
+            </h2>
             <p class="proj-lead-desc">
               A native SwiftUI iOS application engineered to monitor live market spot prices for gold, silver, and platinum. Built using the MVVM pattern with async/await concurrency, interactive historical sparklines, and precision numerical normalization.
             </p>
@@ -684,27 +684,6 @@
         </article>
       }
     </div>
-
-    <!-- Public code -->
-    <section class="open-source-card reveal" aria-labelledby="oss-title">
-      <div>
-        <span class="eyebrow">Public code</span>
-        <h2 id="oss-title">See how I write code</h2>
-        <p>
-          The featured projects above are private. This website is open source: an Angular 21 + TypeScript app
-          with lazy-loaded Firebase, Firestore security rules, pre-rendered pages for SEO, accessibility work
-          and a CI/CD pipeline to GitHub Pages.
-        </p>
-      </div>
-      <div class="open-source-links">
-        <a class="btn btn-primary" href="https://github.com/pokhrebi/CV-2.2" target="_blank" rel="noopener noreferrer">
-          Source code of this site<span class="sr-only"> (opens in a new tab)</span>
-        </a>
-        <a class="btn btn-secondary" href="https://github.com/pokhrebi" target="_blank" rel="noopener noreferrer me">
-          All repositories on GitHub<span class="sr-only"> (opens in a new tab)</span>
-        </a>
-      </div>
-    </section>
 
     <!-- Career Experience Timeline -->
     <div class="experience-section-wrap">

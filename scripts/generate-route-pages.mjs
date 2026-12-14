@@ -18,13 +18,10 @@
  *
  * Usage: node scripts/generate-route-pages.mjs <outDir>      (defaults to docs)
  */
-import { readFileSync, writeFileSync, mkdirSync, existsSync, rmSync, readdirSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, existsSync, readdirSync } from 'node:fs';
 import { join, dirname, resolve } from 'node:path';
-import { fileURLToPath, pathToFileURL } from 'node:url';
-import { tmpdir } from 'node:os';
-import ts from 'typescript';
+import { ROOT, importTs } from './lib/ts-import.mjs';
 
-const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const OUT_DIR = resolve(ROOT, process.argv[2] || 'docs');
 const SITE = 'https://www.bhaktipokhrel.com';
 const PERSON_ID = `${SITE}/#person`;
@@ -76,26 +73,14 @@ const wordCount = (s = '') => s.trim().split(/\s+/).filter(Boolean).length;
 const isoDate = (s) => (s && !isNaN(Date.parse(s)) ? new Date(s).toISOString() : '');
 const humanDate = (s) => new Date(s).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' });
 
-/** Compile one dependency-free TypeScript file from src/ and import it. */
-async function importTs(relPath) {
-  const src = readFileSync(join(ROOT, relPath), 'utf8');
-  const js = ts.transpileModule(src, { compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 } }).outputText;
-  const file = join(tmpdir(), `${relPath.replace(/[^a-z0-9]+/gi, '-')}-${process.pid}.mjs`);
-  writeFileSync(file, js);
-  try {
-    return await import(pathToFileURL(file).href);
-  } finally {
-    rmSync(file, { force: true });
-  }
-}
-
 /** Built-in posts from src/app/core/models/baseline-posts.ts. */
 async function readBaselinePosts() {
   return (await importTs('src/app/core/models/baseline-posts.ts')).BASELINE_POSTS || [];
 }
 
-/** The app's article converter (src/app/pages/blog/article-format.ts), so pre-rendered posts match the app. */
+/** The app's article converter and related-posts logic, so pre-rendered posts match the app. */
 const { parseArticle } = await importTs('src/app/pages/blog/article-format.ts');
+const { relatedPosts } = await importTs('src/app/pages/blog/blog-utils.ts');
 
 /** Convert a Firestore REST value into plain JS. */
 function fromFirestore(v) {
@@ -149,19 +134,6 @@ async function readHiddenBaselineIds() {
     console.warn(`[route-pages] Could not read hiddenBaseline (${err.message}); deleted built-in posts may stay in the sitemap.`);
     return new Set();
   }
-}
-
-/** Related posts by shared title/description keywords. Mirrors src/app/pages/blog/blog-utils.ts. */
-const STOP_WORDS = new Set(('a an and are as at be but by can for from has have how i in into is it its of on or our that the their this to ' +
-  'was we what when which who why will with you your not more most than then they them these those use using').split(' '));
-const keywords = (p) => new Set(`${p.title} ${p.title} ${p.description || ''}`.toLowerCase().split(/[^a-z0-9#+.]+/)
-  .filter((w) => w.length > 2 && !STOP_WORDS.has(w)));
-function relatedPosts(current, all, limit = 3) {
-  const mine = keywords(current);
-  return all.filter((p) => p.id !== current.id)
-    .map((p) => { let score = 0; keywords(p).forEach((w) => { if (mine.has(w)) score++; }); return { p, score }; })
-    .sort((a, b) => b.score - a.score || Date.parse(b.p.createdAt || 0) - Date.parse(a.p.createdAt || 0))
-    .slice(0, limit).map((x) => x.p);
 }
 
 /** Article text -> HTML with the app's own parser, so it matches the post page (minus ads). */

@@ -152,6 +152,9 @@
               [src]="post.imageUrl"
               [alt]="post.title"
               class="post-hero-image"
+              width="1200"
+              height="675"
+              fetchpriority="high"
               referrerpolicy="no-referrer"
               />
           </div>
@@ -362,7 +365,7 @@
               </button>
             </div>
             <div class="ranking-info-text">
-              <h4>Article Community Ranking</h4>
+              <h3>Article Community Ranking</h3>
               <p>
                 Rank Score: <strong>{{ voteScore }}</strong> ({{ upvotesCount }} up &bull; {{ downvotesCount }} down)
                 @if (!(firebaseService.currentUser$ | async)) {
@@ -387,7 +390,7 @@
             {{ (post.authorName || 'B')[0] | uppercase }}
           </div>
           <div class="author-bio-text">
-            <h4>Written by {{ post.authorName || 'Staff Software Engineer' }}</h4>
+            <h3>Written by {{ post.authorName || 'Staff Software Engineer' }}</h3>
             <p>
               Distributed systems architect specializing in high-throughput SaaS, multi-tenant cloud telemetry, and responsive mobile engineering.
             </p>

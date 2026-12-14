@@ -1128,3 +1128,5 @@ bin/Debug/net6.0/FreshBook.dll
 bin/Debug/net6.0/FreshBook.dll
 bin/Debug/net6.0/FreshBook.pdb
 obj/Debug/net6.0/FreshBook.dll
+# Lighthouse CI reports
+.lighthouseci/
