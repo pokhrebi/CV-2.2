@@ -16,6 +16,7 @@ import {
 import { initializeApp, getApps, getApp, FirebaseApp } from 'firebase/app';
 import { BehaviorSubject, Observable, map } from 'rxjs';
 import { FirebaseService } from './firebase.service';
+import { SessionService } from './session.service';
 
 export interface UserSession {
   uid: string;
@@ -56,15 +57,17 @@ export class AuthService {
   private isAdminSubject = new BehaviorSubject<boolean>(false);
   public isAdmin$: Observable<boolean> = this.isAdminSubject.asObservable();
 
-  private showAuthModalSubject = new BehaviorSubject<boolean>(false);
-  public showAuthModal$: Observable<boolean> = this.showAuthModalSubject.asObservable();
+  // The sign-in dialog is owned by SessionService (part of the app shell, loaded without Firebase)
+  public get showAuthModal$(): Observable<boolean> {
+    return this.session.showAuthModal$;
+  }
 
   public openAuthModal(): void {
-    this.showAuthModalSubject.next(true);
+    this.session.openAuthModal();
   }
 
   public closeAuthModal(): void {
-    this.showAuthModalSubject.next(false);
+    this.session.closeAuthModal();
   }
 
   // Derived Observable: Is Authenticated
@@ -87,7 +90,7 @@ export class AuthService {
     })
   );
 
-  constructor(private firebaseService: FirebaseService) {
+  constructor(private firebaseService: FirebaseService, private session: SessionService) {
     this.auth = this.firebaseService.auth;
     this.app = (this.auth as any).app;
 

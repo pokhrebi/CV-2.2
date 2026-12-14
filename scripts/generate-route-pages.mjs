@@ -55,8 +55,8 @@ const STATIC_ROUTES = [
     description: 'Practical software engineering articles by Bhakti Pokhrel: .NET and C# architecture, Angular, Azure cloud, SQL Server performance, SaaS systems and AI in software development.' },
   { path: '/resume', name: 'Resume', changefreq: 'monthly', priority: '0.8', type: 'ProfilePage',
     template: 'src/app/pages/resume/resume.component.html',
-    title: 'Resume — Bhakti Pokhrel | Software Engineer II, Full-Stack Developer',
-    description: 'Resume of Bhakti Pokhrel, Software Engineer II: experience at MedPace and Emerson, skills in Angular, TypeScript, C#, .NET, Azure and SQL Server, certifications and education.' },
+    title: 'Bhakti Pokhrel — Software Engineer Resume | Angular, .NET, Azure | Cincinnati, OH',
+    description: 'Resume of Bhakti Pokhrel, Software Engineer II in Cincinnati, Ohio: 4+ years building enterprise web applications with Angular, TypeScript, C#, .NET, Azure and SQL Server. Open to software engineering roles.' },
   { path: '/contact', name: 'Contact', changefreq: 'yearly', priority: '0.6', type: 'ContactPage',
     title: 'Contact Bhakti Pokhrel — Software Engineer',
     description: 'Contact software engineer Bhakti Pokhrel about full-stack engineering roles, collaborations or questions about an article.' },
@@ -374,7 +374,9 @@ async function main() {
   writeFileSync(join(OUT_DIR, '404.html'), template);
 
   const today = new Date().toISOString().slice(0, 10);
-  const urls = [{ path: '/', changefreq: 'weekly', priority: '1.0' }, ...routes]
+  // The PDF resume is indexed too (recruiters search for resumes as PDFs)
+  const extra = existsSync(join(OUT_DIR, 'assets/resume.pdf')) ? [{ path: '/assets/resume.pdf', changefreq: 'monthly', priority: '0.7' }] : [];
+  const urls = [{ path: '/', changefreq: 'weekly', priority: '1.0' }, ...routes, ...extra]
     .map((r) => `  <url>\n    <loc>${SITE}${r.path}</loc>\n    <lastmod>${r.lastmod || today}</lastmod>\n    <changefreq>${r.changefreq}</changefreq>\n    <priority>${r.priority}</priority>\n  </url>`)
     .join('\n');
   writeFileSync(

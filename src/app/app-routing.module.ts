@@ -6,17 +6,13 @@ import { ProjectsComponent } from './pages/projects/projects.component';
 import { ResumeComponent } from './pages/resume/resume.component';
 import { ContactComponent } from './pages/contact/contact.component';
 import { PrivacyComponent } from './pages/privacy/privacy.component';
-import { BlogListComponent } from './pages/blog/blog-list/blog-list.component';
-import { BlogPostDetailComponent } from './pages/blog/blog-post-detail/blog-post-detail.component';
-import { BlogAdminComponent } from './pages/blog/blog-admin/blog-admin.component';
 
 const routes: Routes = [
   { path: '', component: HomeComponent },
   { path: 'about', component: AboutComponent },
   { path: 'projects', component: ProjectsComponent },
-  { path: 'blog', component: BlogListComponent },
-  { path: 'blog/admin', component: BlogAdminComponent },
-  { path: 'blog/:id', component: BlogPostDetailComponent },
+  // Lazy: Firebase and the blog download only when a blog page is opened
+  { path: 'blog', loadChildren: () => import('./pages/blog/blog.module').then((m) => m.BlogModule) },
   { path: 'resume', component: ResumeComponent },
   { path: 'contact', component: ContactComponent },
   { path: 'privacy', component: PrivacyComponent },

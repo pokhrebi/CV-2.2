@@ -1,10 +1,12 @@
 import { Component, EventEmitter, Output } from '@angular/core';
+import { FormsModule } from '@angular/forms';
 import { AuthService } from '../../../core/services/auth.service';
+import { DialogDirective } from '../../../shared/a11y/dialog.directive';
 
 @Component({
     selector: 'app-auth-modal',
     templateUrl: './auth-modal.component.html',
-    standalone: false
+    imports: [FormsModule, DialogDirective]
 })
 export class AuthModalComponent {
   @Output() close = new EventEmitter<void>();

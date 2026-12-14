@@ -18,23 +18,13 @@
 
       <!-- Seamless Sign In / Sign Out in footer -->
       <div class="footer-auth-row">
-        @if (!(firebaseService.currentUser$ | async)) {
-          <button
-            type="button"
-            class="footer-seamless-signin-btn"
-            (click)="authService.openAuthModal()">
-            Sign In
-          </button>
-        }
-        @if (firebaseService.currentUser$ | async; as user) {
+        @if (session.user$ | async; as user) {
           <div class="footer-auth-user-wrap">
-            <span class="footer-user-email" [title]="user.email || ''">{{ user.displayName || user.email }}</span>
-            <span class="footer-dot-sep">·</span>
-            @if (firebaseService.isAdmin()) {
+            <span class="footer-user-email" [title]="user.email">{{ user.name }}</span>
+            <span class="footer-dot-sep" aria-hidden="true">·</span>
+            @if (user.isAdmin) {
               <a routerLink="/blog/admin" class="footer-seamless-signin-btn" style="text-decoration: underline; text-decoration-style: dotted;">Admin</a>
-            }
-            @if (firebaseService.isAdmin()) {
-              <span class="footer-dot-sep">·</span>
+              <span class="footer-dot-sep" aria-hidden="true">·</span>
             }
             <button
               type="button"
@@ -44,6 +34,13 @@
               Sign Out
             </button>
           </div>
+        } @else {
+          <button
+            type="button"
+            class="footer-seamless-signin-btn"
+            (click)="session.openAuthModal()">
+            Sign In
+          </button>
         }
       </div>
     </div>

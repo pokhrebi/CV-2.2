@@ -15,7 +15,6 @@ const FOCUSABLE = [
  */
 @Directive({
   selector: '[appDialog]',
-  standalone: false,
   host: {
     'role': 'dialog',
     'aria-modal': 'true',

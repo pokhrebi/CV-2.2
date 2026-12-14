@@ -1,8 +1,8 @@
-import { Component, OnInit, OnDestroy, NgZone } from '@angular/core';
+import { Component, OnInit, OnDestroy, NgZone, ViewChild, ViewContainerRef, ComponentRef } from '@angular/core';
 import { Router, NavigationEnd } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { filter } from 'rxjs/operators';
-import { AuthService } from './core/services/auth.service';
+import { SessionService } from './core/services/session.service';
 
 @Component({
     selector: 'app-root',
@@ -18,7 +18,11 @@ export class AppComponent implements OnInit, OnDestroy {
   private navSub?: Subscription;
   private firstNavigation = true;
 
-  constructor(public authService: AuthService, private zone: NgZone, private router: Router) {}
+  @ViewChild('authModalHost', { read: ViewContainerRef, static: true }) authModalHost!: ViewContainerRef;
+  private authModalRef?: ComponentRef<any>;
+  private modalSub?: Subscription;
+
+  constructor(private session: SessionService, private zone: NgZone, private router: Router) {}
 
   ngOnInit(): void {
     document.body.classList.add('page-loaded');
@@ -30,6 +34,8 @@ export class AppComponent implements OnInit, OnDestroy {
       this.setupRevealObserver();
     });
     this.queueProgressUpdate();
+
+    this.modalSub = this.session.showAuthModal$.subscribe((open) => this.toggleAuthModal(open));
 
     // Screen readers get no signal when an SPA swaps pages; move focus to <main> after
     // each in-app navigation (not the first load) so the new page is announced from the top.
@@ -45,6 +51,19 @@ export class AppComponent implements OnInit, OnDestroy {
       });
   }
 
+  private async toggleAuthModal(open: boolean): Promise<void> {
+    if (!open) {
+      this.authModalHost.clear();
+      this.authModalRef = undefined;
+      return;
+    }
+    if (this.authModalRef) return;
+    const { AuthModalComponent } = await import('./pages/blog/auth-modal/auth-modal.component');
+    if (!this.session.showAuthModal$.value || this.authModalRef) return;
+    this.authModalRef = this.authModalHost.createComponent(AuthModalComponent);
+    this.authModalRef.instance.close.subscribe(() => this.session.closeAuthModal());
+  }
+
   skipToMain(event: Event): void {
     event.preventDefault();
     const main = document.getElementById('main-content');
@@ -55,6 +74,7 @@ export class AppComponent implements OnInit, OnDestroy {
   ngOnDestroy(): void {
     window.removeEventListener('scroll', this.onScroll);
     this.navSub?.unsubscribe();
+    this.modalSub?.unsubscribe();
     this.revealObserver?.disconnect();
     this.domObserver?.disconnect();
     if (this.scrollRafId !== null) cancelAnimationFrame(this.scrollRafId);

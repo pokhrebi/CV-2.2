@@ -10,9 +10,5 @@
 
 <app-cookie-consent></app-cookie-consent>
 
-<!-- Seamless Global Auth Modal -->
-@if (authService.showAuthModal$ | async) {
-  <app-auth-modal
-    (close)="authService.closeAuthModal()">
-  </app-auth-modal>
-}
+<!-- Sign-in dialog, loaded on demand (with Firebase) the first time it opens -->
+<ng-container #authModalHost></ng-container>

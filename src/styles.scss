@@ -7630,3 +7630,79 @@ app-navbar {
   .footer-legal-links { justify-content: center; gap: 0 1.25rem; }
   .footer-legal-links a, .footer-legal-links button { border-bottom: 0; text-decoration: underline dotted; text-underline-offset: 3px; }
 }
+
+/* Resume: quick facts for recruiters */
+.recruiter-card {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--bg-alt);
+  padding: 1.5rem 1.75rem;
+  margin: 0 0 2rem;
+}
+.recruiter-title { font-size: 1.15rem; margin: 0 0 1rem; }
+.recruiter-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 0.9rem 2rem;
+  margin: 0 0 1.25rem;
+}
+.recruiter-facts dt {
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: 0.2rem;
+}
+.recruiter-facts dd { margin: 0; font-size: 0.95rem; line-height: 1.5; }
+.recruiter-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+@media (max-width: 860px) {
+  .recruiter-card { padding: 1.15rem; }
+  .recruiter-actions .btn { flex: 1 1 auto; justify-content: center; min-height: 44px; }
+}
+@media print { .recruiter-card { display: none !important; } }
+
+/* ==========================================================================
+   RESUME PRINT / PDF  (overrides the older print block above)
+   ========================================================================== */
+.print-only { display: none; }
+@media print {
+  @page { size: letter; margin: 0.35in 0.45in; }
+  .skip-link, .scroll-progress, .mobile-bottom-dock, .mobile-menu, app-navbar,
+  app-footer, app-cookie-consent, .screen-only { display: none !important; }
+  .print-only { display: inline !important; }
+  html, body { font-size: 9pt !important; line-height: 1.32 !important; opacity: 1 !important; }
+  main, .page-content { min-height: 0 !important; padding: 0 !important; margin: 0 !important; }
+  section, .doc-section { padding: 0 !important; }
+  .reveal { opacity: 1 !important; transform: none !important; }
+  .resume-paper { margin: 0 !important; }
+  .doc-header { padding: 0 0 8pt !important; margin: 0 0 8pt !important; gap: 4pt !important; }
+  .doc-name { font-size: 20pt !important; margin: 0 !important; }
+  .doc-role { font-size: 10.5pt !important; margin: 2pt 0 0 !important; }
+  .doc-contact-meta { display: flex !important; flex-wrap: wrap !important; flex-direction: row !important; gap: 2pt 10pt !important; font-size: 8.5pt !important; margin: 4pt 0 0 !important; }
+  .doc-contact-meta .meta-sep { display: none !important; }
+  .doc-contact-meta svg { width: 9pt !important; height: 9pt !important; }
+  .doc-section { margin: 0 0 7pt !important; }
+  .section-title { font-size: 10.5pt !important; margin: 0 0 5pt !important; padding-bottom: 2pt !important; border-bottom-width: 1pt !important; }
+  .summary-paragraph { margin: 0 !important; }
+  .job-item { margin: 0 0 7pt !important; padding: 0 !important; }
+  .job-header { margin: 0 0 2pt !important; gap: 2pt 8pt !important; }
+  .job-role { font-size: 10pt !important; }
+  .job-company, .job-period { font-size: 8.5pt !important; }
+  .job-period { padding: 0 4pt !important; }
+  .job-bullets { margin: 2pt 0 3pt 12pt !important; padding: 0 !important; }
+  .job-bullets { gap: 1pt !important; }
+  .job-bullets li { margin: 0 !important; padding-left: 9pt !important; line-height: 1.3 !important; }
+  .cert-grid { gap: 5pt !important; grid-template-columns: repeat(2, 1fr) !important; }
+  .cert-badge-wrap, .cert-desc { display: none !important; }
+  .cert-name { font-size: 9.5pt !important; margin: 0 !important; }
+  .cert-issuer { font-size: 7.5pt !important; }
+  .resume-proj-grid { display: grid !important; grid-template-columns: repeat(2, 1fr) !important; gap: 5pt !important; }
+  .resume-proj-card .proj-summary { font-size: 8.5pt !important; margin: 2pt 0 !important; }
+  .job-tags { gap: 2pt !important; margin: 0 !important; }
+  .j-tag { font-size: 7.5pt !important; padding: 0 4pt !important; }
+  .skills-grid-matrix { gap: 5pt !important; grid-template-columns: repeat(2, 1fr) !important; }
+  .skill-category-card, .cert-card, .edu-item, .resume-proj-card { padding: 5pt 7pt !important; margin: 0 !important; box-shadow: none !important; }
+  .skill-list { margin: 2pt 0 0 !important; gap: 2pt !important; }
+  h3, h4, .section-title { break-after: avoid; page-break-after: avoid; }
+  a { color: inherit !important; text-decoration: none !important; border: 0 !important; }
+}

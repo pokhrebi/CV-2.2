@@ -12,16 +12,11 @@ import { ProjectsComponent } from './pages/projects/projects.component';
 import { ResumeComponent } from './pages/resume/resume.component';
 import { ContactComponent } from './pages/contact/contact.component';
 import { PrivacyComponent } from './pages/privacy/privacy.component';
-import { AdBannerComponent } from './shared/ad-banner/ad-banner.component';
 import { CookieConsentComponent } from './shared/cookie-consent/cookie-consent.component';
 import { SkillsChartComponent } from './pages/about/skills-chart/skills-chart.component';
-import { BlogListComponent } from './pages/blog/blog-list/blog-list.component';
-import { BlogPostDetailComponent } from './pages/blog/blog-post-detail/blog-post-detail.component';
-import { BlogEditorComponent } from './pages/blog/blog-editor/blog-editor.component';
-import { AuthModalComponent } from './pages/blog/auth-modal/auth-modal.component';
-import { BlogAdminComponent } from './pages/blog/blog-admin/blog-admin.component';
 import { DialogDirective } from './shared/a11y/dialog.directive';
 
+// The blog (and Firebase) lives in BlogModule, loaded on demand from AppRoutingModule.
 @NgModule({
   declarations: [
     AppComponent,
@@ -33,20 +28,14 @@ import { DialogDirective } from './shared/a11y/dialog.directive';
     ResumeComponent,
     ContactComponent,
     PrivacyComponent,
-    AdBannerComponent,
     CookieConsentComponent,
-    SkillsChartComponent,
-    BlogListComponent,
-    BlogPostDetailComponent,
-    BlogEditorComponent,
-    AuthModalComponent,
-    BlogAdminComponent,
-    DialogDirective
+    SkillsChartComponent
   ],
   imports: [
     BrowserModule,
     FormsModule,
-    AppRoutingModule
+    AppRoutingModule,
+    DialogDirective
   ],
   bootstrap: [AppComponent]
 })
