@@ -2,6 +2,8 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
+  <!-- Backup HTTPS redirect (the main one is Cloudflare's "Always Use HTTPS"); runs before anything loads -->
+  <script>if (location.protocol === "http:" && !/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) location.replace("https://" + location.host + location.pathname + location.search + location.hash);</script>
   <title>Bhakti Pokhrel — Software Engineer | Full-Stack .NET &amp; Angular Developer</title>
   <base href="/" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -18,13 +20,11 @@
   <meta name="google-adsense-account" content="ca-pub-8493367997657434" />
   <link rel="canonical" href="https://www.bhaktipokhrel.com/" />
   <link rel="me" href="https://www.linkedin.com/in/bhaktipokhrel" />
+  <link rel="alternate" type="application/rss+xml" title="Bhakti Pokhrel — Software Engineering Blog" href="https://www.bhaktipokhrel.com/feed.xml" />
 
   <!-- Preconnect to Google AdSense & Fonts -->
   <link rel="preconnect" href="https://pagead2.googlesyndication.com" crossorigin />
   <link rel="preconnect" href="https://googleads.g.doubleclick.net" crossorigin />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..600;1,9..144,300..500&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
 
   <!-- Apply the visitor's ad choice before AdSense loads (see ConsentService).
        No choice yet or Global Privacy Control: non-personalized ads only. Rejected: no ad requests. -->

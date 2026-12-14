@@ -6,10 +6,19 @@ import { FirebaseService } from '../../../core/services/firebase.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { BlogPost, ArticleComment } from '../../../core/models/blog.model';
 import { AnalyticsService } from '../../../core/services/analytics.service';
+import { isPublished, relatedPosts } from '../blog-utils';
+import { parseArticle } from '../article-format';
 
 export interface ContentSegment {
-  type: 'h2' | 'h3' | 'quote' | 'code' | 'paragraph' | 'ad';
+  type: 'h2' | 'h3' | 'quote' | 'code' | 'paragraph' | 'list' | 'ad';
+  /** List items (inline HTML) for type 'list'. */
+  items?: string[];
+  ordered?: boolean;
   text?: string;
+  /** Anchor id for h2/h3 (table of contents links). */
+  id?: string;
+  /** Inline-formatted HTML for paragraphs and quotes, or syntax-highlighted code. */
+  html?: string;
   codeLang?: string;
   adLayout?: 'in-article' | '';
   adFormat?: 'auto' | 'fluid';
@@ -26,6 +35,10 @@ export class BlogPostDetailComponent implements OnInit, OnDestroy {
   private readonly analytics = inject(AnalyticsService);
   post: BlogPost | null = null;
   contentSegments: ContentSegment[] = [];
+  /** Newer and older published posts, and up to 3 related ones. */
+  newerPost: BlogPost | null = null;
+  olderPost: BlogPost | null = null;
+  related: BlogPost[] = [];
   isLoading = true;
   errorMsg = '';
 
@@ -49,6 +62,7 @@ export class BlogPostDetailComponent implements OnInit, OnDestroy {
   newCommentText = '';
 
   private authSub?: Subscription;
+  private paramSub?: Subscription;
 
   constructor(
     private route: ActivatedRoute,
@@ -59,13 +73,15 @@ export class BlogPostDetailComponent implements OnInit, OnDestroy {
   ) {}
 
   ngOnInit(): void {
-    const id = this.route.snapshot.paramMap.get('id');
-    if (!id) {
-      this.router.navigate(['/blog']);
-      return;
-    }
-
-    this.loadPost(id);
+    // Re-load when the id changes in place (previous/next/related links reuse this component)
+    this.paramSub = this.route.paramMap.subscribe((params) => {
+      const id = params.get('id');
+      if (!id) {
+        this.router.navigate(['/blog']);
+        return;
+      }
+      this.loadPost(id);
+    });
 
     // Watch auth changes to update user's vote status and comment permissions
     this.authSub = this.firebaseService.currentUser$.subscribe(() => {
@@ -77,11 +93,14 @@ export class BlogPostDetailComponent implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.authSub?.unsubscribe();
+    this.paramSub?.unsubscribe();
   }
 
   async loadPost(id: string): Promise<void> {
     this.isLoading = true;
     this.errorMsg = '';
+    this.newerPost = this.olderPost = null;
+    this.related = [];
     try {
       this.post = await this.firebaseService.getPost(id);
       if (!this.post) {
@@ -93,7 +112,7 @@ export class BlogPostDetailComponent implements OnInit, OnDestroy {
       this.upvotesCount = this.post.upvotesCount ?? (this.voteScore > 0 ? this.voteScore : 0);
       this.downvotesCount = this.post.downvotesCount ?? 0;
 
-      this.contentSegments = this.parseContentWithDynamicAds(this.post.content, this.post);
+      this.setContent();
 
       this.seoService.update(
         `${this.post.title} | Bhakti Pokhrel Blog`,
@@ -103,10 +122,11 @@ export class BlogPostDetailComponent implements OnInit, OnDestroy {
       );
       this.setArticleStructuredData(id);
 
-      // Load comments and current user vote in parallel
+      // Load comments, the current user's vote and neighbouring posts in parallel
       await Promise.all([
         this.loadComments(id),
-        this.loadUserVote(id)
+        this.loadUserVote(id),
+        this.loadNeighbors()
       ]);
     } catch (err: any) {
       console.error('Error fetching post:', err);
@@ -266,64 +286,19 @@ export class BlogPostDetailComponent implements OnInit, OnDestroy {
   parseContentWithDynamicAds(content: string, post: BlogPost): ContentSegment[] {
     if (!content) return [];
 
-    const segments: ContentSegment[] = [];
-    const lines = content.split('\n');
-    let currentParagraph: string[] = [];
-    let inCodeBlock = false;
-    let codeLanguage = '';
-    let currentCode: string[] = [];
-
-    const flushParagraph = () => {
-      if (currentParagraph.length > 0) {
-        const text = currentParagraph.join('\n').trim();
-        if (text) {
-          if (text.startsWith('### ')) {
-            segments.push({ type: 'h3', text: text.replace(/^###\s+/, '') });
-          } else if (text.startsWith('## ')) {
-            segments.push({ type: 'h2', text: text.replace(/^##\s+/, '') });
-          } else if (text.startsWith('> ')) {
-            segments.push({ type: 'quote', text: text.replace(/^>\s*/, '') });
-          } else {
-            segments.push({ type: 'paragraph', text });
-          }
-        }
-        currentParagraph = [];
+    const segments: ContentSegment[] = parseArticle(content).map((b): ContentSegment => {
+      switch (b.type) {
+        case 'h2':
+        case 'h3':
+          return { type: b.type, text: b.text, id: b.id };
+        case 'list':
+          return { type: 'list', items: b.items, ordered: b.ordered };
+        case 'code':
+          return { type: 'code', text: b.text, codeLang: b.lang || 'code' };
+        default:
+          return { type: b.type, text: b.text, html: b.html };
       }
-    };
-
-    for (let i = 0; i < lines.length; i++) {
-      const line = lines[i];
-
-      if (line.trim().startsWith('```')) {
-        if (!inCodeBlock) {
-          flushParagraph();
-          inCodeBlock = true;
-          codeLanguage = line.trim().replace(/^```/, '').trim() || 'code';
-          currentCode = [];
-        } else {
-          inCodeBlock = false;
-          segments.push({
-            type: 'code',
-            text: currentCode.join('\n'),
-            codeLang: codeLanguage
-          });
-          currentCode = [];
-        }
-        continue;
-      }
-
-      if (inCodeBlock) {
-        currentCode.push(line);
-        continue;
-      }
-
-      if (line.trim() === '') {
-        flushParagraph();
-      } else {
-        currentParagraph.push(line);
-      }
-    }
-    flushParagraph();
+    });
 
     // If ads are disabled on this post, return clean content
     if (post.showAds === false) {
@@ -396,7 +371,7 @@ export class BlogPostDetailComponent implements OnInit, OnDestroy {
           url,
           headline: this.post.title.slice(0, 110),
           description: this.post.description || this.post.content.slice(0, 160),
-          image: [this.post.imageUrl || `${site}/assets/bhaktipo.png`],
+          image: [this.post.imageUrl || `${site}/assets/og-card.png`],
           datePublished: published,
           dateModified: modified,
           author,
@@ -426,6 +401,48 @@ export class BlogPostDetailComponent implements OnInit, OnDestroy {
     return new Date(this.post.scheduledAt).getTime() > new Date().getTime();
   }
 
+  /** Table of contents: shown when an article has 3 or more headings. */
+  get toc(): ContentSegment[] {
+    const headings = this.contentSegments.filter((s) => s.type === 'h2' || s.type === 'h3');
+    return headings.length >= 3 ? headings : [];
+  }
+
+  private setContent(): void {
+    if (!this.post) return;
+    this.contentSegments = this.parseContentWithDynamicAds(this.post.content, this.post);
+    this.highlightCode();
+  }
+
+  /** Colors code blocks. The highlighter is downloaded only for posts that have code. */
+  private async highlightCode(): Promise<void> {
+    const blocks = this.contentSegments.filter((s) => s.type === 'code' && s.text);
+    if (!blocks.length) return;
+    try {
+      const { highlightCode } = await import('../highlight');
+      blocks.forEach((b) => (b.html = highlightCode(b.text!, b.codeLang === 'code' ? '' : b.codeLang)));
+    } catch (err) {
+      console.warn('Code highlighting unavailable:', err);
+    }
+  }
+
+  /** Previous/next (by date) and related articles among published posts. */
+  private async loadNeighbors(): Promise<void> {
+    const current = this.post;
+    if (!current) return;
+    try {
+      const posts = (await this.firebaseService.getPosts(current.tenantId || 'default'))
+        .filter((p) => isPublished(p))
+        .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+      const i = posts.findIndex((p) => p.id === current.id);
+      this.newerPost = i > 0 ? posts[i - 1] : null;
+      this.olderPost = i >= 0 && i < posts.length - 1 ? posts[i + 1] : null;
+      const shown = new Set([this.newerPost?.id, this.olderPost?.id]);
+      this.related = relatedPosts(current, posts.filter((p) => !shown.has(p.id)), 3);
+    } catch (err) {
+      console.warn('Could not load related posts:', err);
+    }
+  }
+
   calculateReadTime(content: string): number {
     const words = content ? content.trim().split(/\s+/).length : 0;
     return Math.max(1, Math.ceil(words / 200));
@@ -433,7 +450,7 @@ export class BlogPostDetailComponent implements OnInit, OnDestroy {
 
   onPostUpdated(updated: BlogPost): void {
     this.post = updated;
-    this.contentSegments = this.parseContentWithDynamicAds(this.post.content, this.post);
+    this.setContent();
     this.showEditorModal = false;
   }
 

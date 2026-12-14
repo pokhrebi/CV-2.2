@@ -156,25 +156,38 @@
               />
           </div>
         }
+        <!-- Table of contents (articles with 3+ sections) -->
+        @if (toc.length) {
+          <nav class="post-toc" aria-labelledby="toc-heading">
+            <h2 id="toc-heading" class="post-toc-title">On this page</h2>
+            <ol>
+              @for (h of toc; track h.id) {
+                <li [class.toc-sub]="h.type === 'h3'">
+                  <a [routerLink]="[]" [fragment]="h.id">{{ h.text }}</a>
+                </li>
+              }
+            </ol>
+          </nav>
+        }
         <!-- Main Post Body Content with Dynamic In-Article Ad Placements -->
         <div class="post-body">
           @for (seg of contentSegments; track seg) {
             <!-- Heading 2 -->
             @if (seg.type === 'h2') {
-              <h2 class="article-h2">
+              <h2 class="article-h2" [id]="seg.id">
                 {{ seg.text }}
               </h2>
             }
             <!-- Heading 3 -->
             @if (seg.type === 'h3') {
-              <h3 class="article-h3">
+              <h3 class="article-h3" [id]="seg.id">
                 {{ seg.text }}
               </h3>
             }
             <!-- Blockquote -->
             @if (seg.type === 'quote') {
               <blockquote class="article-quote">
-                <p>{{ seg.text }}</p>
+                <p [innerHTML]="seg.html"></p>
               </blockquote>
             }
             <!-- Code Block with Syntax Styling -->
@@ -183,7 +196,7 @@
                 <div class="article-code-header">
                   <span>{{ seg.codeLang || 'code' }}</span>
                 </div>
-                <pre class="article-code-pre"><code>{{ seg.text }}</code></pre>
+                <pre class="article-code-pre">@if (seg.html) {<code class="hljs" [innerHTML]="seg.html"></code>} @else {<code>{{ seg.text }}</code>}</pre>
               </div>
             }
             <!-- Dynamic In-Article Google AdSense Placement -->
@@ -200,9 +213,19 @@
             }
             <!-- Standard Paragraph -->
             @if (seg.type === 'paragraph') {
-              <p class="article-p">
-                {{ seg.text }}
-              </p>
+              <p class="article-p" [innerHTML]="seg.html"></p>
+            }
+            <!-- Numbered or bulleted list -->
+            @if (seg.type === 'list') {
+              @if (seg.ordered) {
+                <ol class="article-list">
+                  @for (item of seg.items; track $index) { <li [innerHTML]="item"></li> }
+                </ol>
+              } @else {
+                <ul class="article-list">
+                  @for (item of seg.items; track $index) { <li [innerHTML]="item"></li> }
+                </ul>
+              }
             }
           }
         </div>
@@ -270,6 +293,41 @@
               label="Advertisement · Sponsored Content">
             </app-ad-banner>
           </div>
+        }
+        <!-- Previous / next and related articles -->
+        @if (newerPost || olderPost) {
+          <nav class="post-pager" aria-label="More articles">
+            @if (olderPost) {
+              <a class="pager-link pager-prev" [routerLink]="['/blog', olderPost.id]">
+                <span class="pager-label"><span aria-hidden="true">←</span> Previous article</span>
+                <span class="pager-title">{{ olderPost.title }}</span>
+              </a>
+            }
+            @if (newerPost) {
+              <a class="pager-link pager-next" [routerLink]="['/blog', newerPost.id]">
+                <span class="pager-label">Next article <span aria-hidden="true">→</span></span>
+                <span class="pager-title">{{ newerPost.title }}</span>
+              </a>
+            }
+          </nav>
+        }
+        @if (related.length) {
+          <section class="related-posts" aria-labelledby="related-heading">
+            <h2 id="related-heading" class="related-title">Related articles</h2>
+            <ul class="related-list">
+              @for (r of related; track r.id) {
+                <li>
+                  <a [routerLink]="['/blog', r.id]" class="related-card">
+                    <span class="related-card-title">{{ r.title }}</span>
+                    @if (r.description) {
+                      <span class="related-card-desc">{{ r.description }}</span>
+                    }
+                    <span class="related-card-meta">{{ calculateReadTime(r.content) }} min read</span>
+                  </a>
+                </li>
+              }
+            </ul>
+          </section>
         }
         <!-- Dedicated Article Ranking & Feedback Bar -->
         <section class="article-ranking-box">

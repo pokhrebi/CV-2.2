@@ -18,7 +18,7 @@
  *
  * Usage: node scripts/generate-route-pages.mjs <outDir>      (defaults to docs)
  */
-import { readFileSync, writeFileSync, mkdirSync, existsSync, rmSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, existsSync, rmSync, readdirSync } from 'node:fs';
 import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { tmpdir } from 'node:os';
@@ -76,19 +76,26 @@ const wordCount = (s = '') => s.trim().split(/\s+/).filter(Boolean).length;
 const isoDate = (s) => (s && !isNaN(Date.parse(s)) ? new Date(s).toISOString() : '');
 const humanDate = (s) => new Date(s).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' });
 
-/** Built-in posts: compile src/app/core/models/baseline-posts.ts and import it. */
-async function readBaselinePosts() {
-  const src = readFileSync(join(ROOT, 'src/app/core/models/baseline-posts.ts'), 'utf8');
+/** Compile one dependency-free TypeScript file from src/ and import it. */
+async function importTs(relPath) {
+  const src = readFileSync(join(ROOT, relPath), 'utf8');
   const js = ts.transpileModule(src, { compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 } }).outputText;
-  const file = join(tmpdir(), `baseline-posts-${process.pid}.mjs`);
+  const file = join(tmpdir(), `${relPath.replace(/[^a-z0-9]+/gi, '-')}-${process.pid}.mjs`);
   writeFileSync(file, js);
   try {
-    const mod = await import(pathToFileURL(file).href);
-    return mod.BASELINE_POSTS || [];
+    return await import(pathToFileURL(file).href);
   } finally {
     rmSync(file, { force: true });
   }
 }
+
+/** Built-in posts from src/app/core/models/baseline-posts.ts. */
+async function readBaselinePosts() {
+  return (await importTs('src/app/core/models/baseline-posts.ts')).BASELINE_POSTS || [];
+}
+
+/** The app's article converter (src/app/pages/blog/article-format.ts), so pre-rendered posts match the app. */
+const { parseArticle } = await importTs('src/app/pages/blog/article-format.ts');
 
 /** Convert a Firestore REST value into plain JS. */
 function fromFirestore(v) {
@@ -144,31 +151,38 @@ async function readHiddenBaselineIds() {
   }
 }
 
-/** Article text -> HTML. Mirrors BlogPostDetailComponent.parseContentWithDynamicAds (minus ads). */
+/** Related posts by shared title/description keywords. Mirrors src/app/pages/blog/blog-utils.ts. */
+const STOP_WORDS = new Set(('a an and are as at be but by can for from has have how i in into is it its of on or our that the their this to ' +
+  'was we what when which who why will with you your not more most than then they them these those use using').split(' '));
+const keywords = (p) => new Set(`${p.title} ${p.title} ${p.description || ''}`.toLowerCase().split(/[^a-z0-9#+.]+/)
+  .filter((w) => w.length > 2 && !STOP_WORDS.has(w)));
+function relatedPosts(current, all, limit = 3) {
+  const mine = keywords(current);
+  return all.filter((p) => p.id !== current.id)
+    .map((p) => { let score = 0; keywords(p).forEach((w) => { if (mine.has(w)) score++; }); return { p, score }; })
+    .sort((a, b) => b.score - a.score || Date.parse(b.p.createdAt || 0) - Date.parse(a.p.createdAt || 0))
+    .slice(0, limit).map((x) => x.p);
+}
+
+/** Article text -> HTML with the app's own parser, so it matches the post page (minus ads). */
 function articleHtml(content = '') {
-  const out = [];
-  let para = [];
-  let code = null;
-  const flush = () => {
-    const text = para.join('\n').trim();
-    para = [];
-    if (!text) return;
-    if (text.startsWith('### ')) out.push(`<h3>${escapeHtml(text.slice(4))}</h3>`);
-    else if (text.startsWith('## ')) out.push(`<h2>${escapeHtml(text.slice(3))}</h2>`);
-    else if (text.startsWith('> ')) out.push(`<blockquote><p>${escapeHtml(text.replace(/^>\s*/, ''))}</p></blockquote>`);
-    else out.push(`<p>${escapeHtml(text)}</p>`);
-  };
-  for (const line of content.split('\n')) {
-    if (line.trim().startsWith('```')) {
-      if (code === null) { flush(); code = []; }
-      else { out.push(`<pre><code>${escapeHtml(code.join('\n'))}</code></pre>`); code = null; }
-      continue;
+  return parseArticle(content).map((b) => {
+    switch (b.type) {
+      case 'h2':
+      case 'h3':
+        return `<${b.type} id="${b.id}">${escapeHtml(b.text)}</${b.type}>`;
+      case 'list': {
+        const tag = b.ordered ? 'ol' : 'ul';
+        return `<${tag}>${b.items.map((i) => `<li>${i}</li>`).join('')}</${tag}>`;
+      }
+      case 'code':
+        return `<pre><code>${escapeHtml(b.text)}</code></pre>`;
+      case 'quote':
+        return `<blockquote><p>${b.html}</p></blockquote>`;
+      default:
+        return `<p>${b.html}</p>`;
     }
-    if (code !== null) { code.push(line); continue; }
-    if (line.trim() === '') flush(); else para.push(line);
-  }
-  flush();
-  return out.join('\n');
+  }).join('\n');
 }
 
 /** Static text of an Angular template, reduced to plain semantic HTML. */
@@ -254,9 +268,20 @@ async function main() {
     process.exit(1);
   }
   // Re-running on an already processed folder must start from the clean app shell
-  const template = readFileSync(indexPath, 'utf8')
+  let template = readFileSync(indexPath, 'utf8')
     .replace(/<app-root>[\s\S]*?<\/app-root>/, '<app-root></app-root>')
-    .replace(/\s*<script type="application\/ld\+json">\{"@context":"https:\/\/schema\.org","@graph":[\s\S]*?<\/script>(?=\s*<\/head>)/, '');
+    .replace(/\s*<script type="application\/ld\+json">\{"@context":"https:\/\/schema\.org","@graph":[\s\S]*?<\/script>(?=\s*<\/head>)/, '')
+    .replace(/\s*<link rel="preload" as="font"[^>]*>/g, '');
+
+  // Preload the two self-hosted fonts every page uses (Latin subsets), so text renders in them sooner
+  const mediaDir = join(OUT_DIR, 'media');
+  const fonts = existsSync(mediaDir)
+    ? readdirSync(mediaDir).filter((n) => /^(inter-latin-wght-normal|fraunces-latin-opsz-normal)-.*\.woff2$/.test(n))
+    : [];
+  if (fonts.length) {
+    const links = fonts.map((n) => `<link rel="preload" as="font" type="font/woff2" href="/media/${n}" crossorigin />`).join('\n  ');
+    template = template.replace('</title>', `</title>\n  ${links}`);
+  }
 
   const hidden = await readHiddenBaselineIds();
   const firestorePosts = await readFirestorePosts();
@@ -275,7 +300,10 @@ async function main() {
     .filter((p) => wordCount(p.content) >= MIN_WORDS)
     .sort((a, b) => Date.parse(b.createdAt || 0) - Date.parse(a.createdAt || 0));
 
-  const postRoutes = posts.map((p) => {
+  const postRoutes = posts.map((p, i) => {
+    const newer = posts[i - 1];
+    const older = posts[i + 1];
+    const related = relatedPosts(p, posts.filter((x) => x !== newer && x !== older));
     const path = `/blog/${p.id}`;
     const published = isoDate(p.createdAt);
     const modified = isoDate(p.updatedAt) || published;
@@ -293,7 +321,9 @@ async function main() {
       p.imageUrl ? `<img src="${escapeHtml(image)}" alt="${escapeHtml(p.title)}">` : '',
       articleHtml(p.content),
       sources.length ? `<h2>Sources</h2>\n<ul>${sources.map((s) => `<li><a href="${escapeHtml(s.url)}">${escapeHtml(s.title || s.url)}</a></li>`).join('')}</ul>` : '',
-      `</article>`
+      `</article>`,
+      (newer || older) ? `<nav aria-label="More articles"><ul>${older ? `<li>Previous article: <a href="/blog/${older.id}">${escapeHtml(older.title)}</a></li>` : ''}${newer ? `<li>Next article: <a href="/blog/${newer.id}">${escapeHtml(newer.title)}</a></li>` : ''}</ul></nav>` : '',
+      related.length ? `<section><h2>Related articles</h2>\n<ul>${related.map((r) => `<li><a href="/blog/${r.id}">${escapeHtml(r.title)}</a></li>`).join('')}</ul></section>` : ''
     ].filter(Boolean).join('\n');
     return {
       path, name: p.title, changefreq: 'monthly', priority: '0.8', lastmod: modified.slice(0, 10),
@@ -386,7 +416,42 @@ async function main() {
     `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`
   );
 
-  console.log(`[route-pages] Wrote ${routes.length} route pages (${postRoutes.length} posts) and sitemap.xml to ${OUT_DIR}`);
+  // RSS 2.0 feed of published articles (feed readers, and faster discovery of new posts)
+  const rfc822 = (s) => new Date(s).toUTCString();
+  const items = posts.slice(0, 50).map((p) => {
+    const url = `${SITE}/blog/${p.id}`;
+    const description = p.description || p.content.replace(/\s+/g, ' ').slice(0, 300);
+    return [
+      '    <item>',
+      `      <title>${escapeHtml(p.title)}</title>`,
+      `      <link>${url}</link>`,
+      `      <guid isPermaLink="true">${url}</guid>`,
+      isoDate(p.createdAt) ? `      <pubDate>${rfc822(p.createdAt)}</pubDate>` : '',
+      `      <dc:creator>${escapeHtml(p.authorName || 'Bhakti Pokhrel')}</dc:creator>`,
+      `      <description>${escapeHtml(description)}</description>`,
+      '    </item>'
+    ].filter(Boolean).join('\n');
+  });
+  const lastBuild = posts.length && isoDate(posts[0].updatedAt || posts[0].createdAt)
+    ? rfc822(posts[0].updatedAt || posts[0].createdAt) : new Date().toUTCString();
+  writeFileSync(
+    join(OUT_DIR, 'feed.xml'),
+    `<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:dc="http://purl.org/dc/elements/1.1/">
+  <channel>
+    <title>Bhakti Pokhrel — Software Engineering Blog</title>
+    <link>${SITE}/blog</link>
+    <atom:link href="${SITE}/feed.xml" rel="self" type="application/rss+xml" />
+    <description>Articles on Angular, .NET, Azure, software architecture and engineering practice by Bhakti Pokhrel.</description>
+    <language>en-us</language>
+    <lastBuildDate>${lastBuild}</lastBuildDate>
+${items.join('\n')}
+  </channel>
+</rss>
+`
+  );
+
+  console.log(`[route-pages] Wrote ${routes.length} route pages (${postRoutes.length} posts), sitemap.xml and feed.xml to ${OUT_DIR}`);
 }
 
 main();
