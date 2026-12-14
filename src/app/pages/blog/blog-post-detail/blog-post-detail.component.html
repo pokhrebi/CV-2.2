@@ -498,9 +498,9 @@
 
   <!-- Delete Confirmation Modal -->
   @if (showDeleteModal) {
-    <div class="confirm-modal-backdrop">
-      <div class="confirm-modal-dialog">
-        <h3>Delete Article?</h3>
+    <div class="confirm-modal-backdrop" (click)="showDeleteModal = false">
+      <div class="confirm-modal-dialog" (click)="$event.stopPropagation()" appDialog dialogLabelledBy="detail-del-title" (dismiss)="showDeleteModal = false">
+        <h3 id="detail-del-title">Delete Article?</h3>
         <p>
           Are you sure you want to permanently delete this article? This action cannot be undone.
         </p>

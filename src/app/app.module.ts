@@ -20,6 +20,7 @@ import { BlogPostDetailComponent } from './pages/blog/blog-post-detail/blog-post
 import { BlogEditorComponent } from './pages/blog/blog-editor/blog-editor.component';
 import { AuthModalComponent } from './pages/blog/auth-modal/auth-modal.component';
 import { BlogAdminComponent } from './pages/blog/blog-admin/blog-admin.component';
+import { DialogDirective } from './shared/a11y/dialog.directive';
 
 @NgModule({
   declarations: [
@@ -39,7 +40,8 @@ import { BlogAdminComponent } from './pages/blog/blog-admin/blog-admin.component
     BlogPostDetailComponent,
     BlogEditorComponent,
     AuthModalComponent,
-    BlogAdminComponent
+    BlogAdminComponent,
+    DialogDirective
   ],
   imports: [
     BrowserModule,

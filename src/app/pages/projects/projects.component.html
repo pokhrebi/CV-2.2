@@ -63,22 +63,25 @@
       </div>
 
       <!-- Category Filter Tabs -->
-      <div class="project-filter-tabs">
+      <div class="project-filter-tabs" role="group" aria-label="Filter projects">
         <button
           class="filter-pill"
           [class.active]="activeFilter === 'all'"
+          [attr.aria-pressed]="activeFilter === 'all'"
           (click)="setFilter('all')">
           All Projects (2)
         </button>
         <button
           class="filter-pill"
           [class.active]="activeFilter === 'saas'"
+          [attr.aria-pressed]="activeFilter === 'saas'"
           (click)="setFilter('saas')">
           Full-Stack SaaS (TrackCM)
         </button>
         <button
           class="filter-pill"
           [class.active]="activeFilter === 'mobile'"
+          [attr.aria-pressed]="activeFilter === 'mobile'"
           (click)="setFilter('mobile')">
           Native iOS (GoldTracker)
         </button>
@@ -762,11 +765,8 @@
 @if (expandedProject) {
   <div
     class="project-modal-backdrop"
-    (click)="closeProjectModal()"
-    role="dialog"
-    aria-modal="true"
-    [attr.aria-label]="projectModals[expandedProject].title + ' Case Study & Key Achievements'">
-    <div class="project-modal-dialog" (click)="$event.stopPropagation()">
+    (click)="closeProjectModal()">
+    <div class="project-modal-dialog" (click)="$event.stopPropagation()" appDialog dialogLabelledBy="pmodal-title" (dismiss)="closeProjectModal()">
       <!-- Modal Header -->
       <header class="pmodal-header">
         <div class="pmodal-header-text">
@@ -777,7 +777,7 @@
             <span class="pmodal-dot">·</span>
             <span class="pmodal-duration">{{ projectModals[expandedProject].duration }}</span>
           </div>
-          <h2 class="pmodal-title">{{ projectModals[expandedProject].title }}</h2>
+          <h2 class="pmodal-title" id="pmodal-title">{{ projectModals[expandedProject].title }}</h2>
           <p class="pmodal-tagline">{{ projectModals[expandedProject].tagline }}</p>
         </div>
         <button

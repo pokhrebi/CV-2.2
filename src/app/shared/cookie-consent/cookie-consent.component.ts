@@ -1,22 +1,64 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { Subscription } from 'rxjs';
+import { ConsentService } from '../../core/services/consent.service';
 
 @Component({
     selector: 'app-cookie-consent',
     template: `
     @if (showBanner) {
-      <div class="cookie-banner" role="dialog" aria-live="polite" aria-label="Cookie and ad preferences">
-        <div class="cookie-content">
+      <section class="cookie-banner" role="region" aria-labelledby="cookie-title" tabindex="-1" #panel
+        (keydown.escape)="showPreferences ? closePreferences() : null">
+        <h2 id="cookie-title" class="cookie-title">{{ showPreferences ? 'Cookie & ad preferences' : 'Your privacy choices' }}</h2>
+
+        @if (!showPreferences) {
           <p class="cookie-text">
-            We use cookies and Google AdSense to serve contextual ads and improve site experience.
-            Learn more in our <a routerLink="/privacy" class="cookie-link">Privacy &amp; Ad Disclosure</a>.
+            This site uses Google AdSense to show ads, which uses cookies. With your OK, ads may be
+            personalized; otherwise only non-personalized ads are shown, or none if you reject.
+            Theme and sign-in data needed for the site to work are always kept.
+            See the <a routerLink="/privacy" class="cookie-link">Privacy Policy</a>.
           </p>
           <div class="cookie-actions">
-            <button (click)="accept()" class="cookie-btn cookie-btn-accept" aria-label="Accept cookies and continue">
-              Got it
-            </button>
+            <button type="button" (click)="customize()" class="cookie-btn cookie-btn-ghost">Customize</button>
+            <button type="button" (click)="reject()" class="cookie-btn cookie-btn-secondary">Reject non-essential</button>
+            <button type="button" (click)="acceptAll()" class="cookie-btn cookie-btn-accept">Accept all</button>
           </div>
-        </div>
-      </div>
+        } @else {
+          <form class="cookie-prefs" (ngSubmit)="savePreferences()">
+            <div class="cookie-pref">
+              <input type="checkbox" id="pref-essential" checked disabled aria-describedby="pref-essential-desc" />
+              <div>
+                <label for="pref-essential">Strictly necessary <span class="cookie-badge">Always on</span></label>
+                <p id="pref-essential-desc">Your theme choice, this consent record and, if you sign in, the Firebase sign-in session.</p>
+              </div>
+            </div>
+            <div class="cookie-pref">
+              <input type="checkbox" id="pref-ads" name="ads" [(ngModel)]="adsChoice"
+                (ngModelChange)="onAdsToggle($event)" aria-describedby="pref-ads-desc" />
+              <div>
+                <label for="pref-ads">Advertising (Google AdSense)</label>
+                <p id="pref-ads-desc">Shows ads that fund the site. Google may use cookies for frequency capping, fraud prevention and measurement.</p>
+              </div>
+            </div>
+            <div class="cookie-pref">
+              <input type="checkbox" id="pref-personal" name="personalized" [(ngModel)]="personalizedChoice"
+                [disabled]="!adsChoice || gpc" aria-describedby="pref-personal-desc" />
+              <div>
+                <label for="pref-personal">Personalized ads</label>
+                <p id="pref-personal-desc">
+                  Lets Google tailor ads using your activity on other sites (counts as "sharing" under California law).
+                  @if (gpc) {
+                    <strong>Off: your browser sends a Global Privacy Control signal, which we honor.</strong>
+                  }
+                </p>
+              </div>
+            </div>
+            <div class="cookie-actions">
+              <button type="button" (click)="closePreferences()" class="cookie-btn cookie-btn-ghost">Cancel</button>
+              <button type="submit" class="cookie-btn cookie-btn-accept">Save choices</button>
+            </div>
+          </form>
+        }
+      </section>
     }
     `,
     styles: [`
@@ -24,28 +66,33 @@ import { Component, OnInit } from '@angular/core';
       position: fixed;
       bottom: 1.25rem;
       right: 1.25rem;
-      max-width: 420px;
+      max-width: 460px;
+      max-height: calc(100vh - 2.5rem);
+      overflow-y: auto;
       background: var(--bg);
       border: 1px solid var(--line);
       border-radius: var(--radius);
-      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.1);
-      padding: 1rem 1.25rem;
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.12);
+      padding: 1.1rem 1.25rem;
       z-index: 1000;
       animation: slideUp 0.35s ease-out;
     }
+    .cookie-banner:focus { outline: none; }
 
     @keyframes slideUp {
       from { transform: translateY(20px); opacity: 0; }
       to { transform: translateY(0); opacity: 1; }
     }
 
-    .cookie-content {
-      display: flex;
-      flex-direction: column;
-      gap: 0.75rem;
+    .cookie-title {
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 600;
+      margin: 0 0 0.5rem;
+      color: var(--text);
     }
 
-    .cookie-text {
+    .cookie-text, .cookie-pref p {
       font-size: 0.82rem;
       line-height: 1.5;
       color: var(--text-muted);
@@ -58,38 +105,52 @@ import { Component, OnInit } from '@angular/core';
       border-bottom: none;
     }
 
+    .cookie-prefs { display: flex; flex-direction: column; gap: 0.85rem; }
+    .cookie-pref { display: flex; gap: 0.7rem; align-items: flex-start; }
+    .cookie-pref input { width: 20px; height: 20px; margin-top: 0.1rem; flex-shrink: 0; accent-color: var(--accent); }
+    .cookie-pref label { font-size: 0.88rem; font-weight: 600; color: var(--text); display: block; margin-bottom: 0.15rem; }
+    .cookie-badge {
+      font-size: 0.68rem; font-weight: 500; margin-left: 0.35rem; padding: 0.1rem 0.4rem;
+      border: 1px solid var(--line); border-radius: 999px; color: var(--text-muted);
+    }
+
     .cookie-actions {
       display: flex;
+      flex-wrap: wrap;
       justify-content: flex-end;
+      gap: 0.5rem;
+      margin-top: 0.9rem;
     }
 
     .cookie-btn {
-      font-size: 0.85rem;
+      font-size: 0.82rem;
       font-weight: 600;
-      letter-spacing: 0.03em;
-      padding: 0.6rem 1.4rem;
+      letter-spacing: 0.02em;
+      padding: 0.55rem 1rem;
       min-height: 44px;
       min-width: 44px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       border-radius: var(--radius);
-      transition: all 0.2s ease;
+      transition: opacity 0.2s ease;
       cursor: pointer;
       touch-action: manipulation;
       -webkit-tap-highlight-color: transparent;
     }
 
-    .cookie-btn-accept {
+    /* "Reject" is as prominent and easy to press as "Accept" (no dark patterns). */
+    .cookie-btn-accept, .cookie-btn-secondary {
       background: var(--accent);
       color: var(--bg);
       border: 1px solid var(--accent);
     }
-
-    .cookie-btn-accept:hover {
-      opacity: 0.88;
-      transform: translateY(-1px);
+    .cookie-btn-ghost {
+      background: transparent;
+      color: var(--text);
+      border: 1px solid var(--line);
     }
+    .cookie-btn:hover { opacity: 0.88; }
 
     @media (max-width: 860px) {
       .cookie-banner {
@@ -97,31 +158,83 @@ import { Component, OnInit } from '@angular/core';
         right: 1rem;
         bottom: calc(var(--sab, 0px) + 5rem);
         max-width: none;
+        max-height: calc(100vh - 7rem);
       }
+      .cookie-actions .cookie-btn { flex: 1 1 auto; }
     }
   `],
     standalone: false
 })
-export class CookieConsentComponent implements OnInit {
-  showBanner: boolean = false;
-  private readonly STORAGE_KEY = 'bp_cookie_ad_consent';
+export class CookieConsentComponent implements OnInit, OnDestroy {
+  @ViewChild('panel') panel?: ElementRef<HTMLElement>;
+
+  showBanner = false;
+  showPreferences = false;
+  adsChoice = true;
+  personalizedChoice = false;
+
+  private subs = new Subscription();
+  private bannerTimer?: ReturnType<typeof setTimeout>;
+
+  constructor(private consent: ConsentService) {}
+
+  get gpc(): boolean {
+    return this.consent.gpc;
+  }
 
   ngOnInit(): void {
-    if (typeof window !== 'undefined') {
-      const consent = localStorage.getItem(this.STORAGE_KEY);
-      if (!consent) {
-        // Show after a slight delay to avoid jarring initial load
-        setTimeout(() => {
-          this.showBanner = true;
-        }, 1200);
-      }
+    this.subs.add(this.consent.showBanner$.subscribe(v => (this.showBanner = v)));
+    this.subs.add(this.consent.showPreferences$.subscribe(v => {
+      const opening = v && !this.showPreferences;
+      this.showPreferences = v;
+      if (v) this.syncChoices();
+      if (opening) this.focusPanel();
+    }));
+
+    if (typeof window !== 'undefined' && !this.consent.hasChosen) {
+      // Short delay so the banner doesn't compete with the first paint
+      this.bannerTimer = setTimeout(() => this.consent.showBanner$.next(true), 1200);
     }
   }
 
-  accept(): void {
-    if (typeof window !== 'undefined') {
-      localStorage.setItem(this.STORAGE_KEY, 'accepted_' + new Date().toISOString());
-    }
-    this.showBanner = false;
+  ngOnDestroy(): void {
+    this.subs.unsubscribe();
+    if (this.bannerTimer) clearTimeout(this.bannerTimer);
+  }
+
+  acceptAll(): void {
+    this.consent.acceptAll();
+  }
+
+  reject(): void {
+    this.consent.rejectNonEssential();
+  }
+
+  customize(): void {
+    this.consent.showPreferences$.next(true);
+  }
+
+  onAdsToggle(enabled: boolean): void {
+    if (!enabled) this.personalizedChoice = false;
+  }
+
+  closePreferences(): void {
+    this.consent.showPreferences$.next(false);
+    // Opened from the footer after a choice was already made: close the whole panel
+    if (this.consent.hasChosen) this.consent.showBanner$.next(false);
+  }
+
+  savePreferences(): void {
+    this.consent.save(this.adsChoice, this.personalizedChoice && !this.gpc);
+  }
+
+  private syncChoices(): void {
+    const s = this.consent.state;
+    this.adsChoice = s ? s.ads : true;
+    this.personalizedChoice = s ? s.personalizedAds && !this.gpc : false;
+  }
+
+  private focusPanel(): void {
+    setTimeout(() => this.panel?.nativeElement.focus());
   }
 }

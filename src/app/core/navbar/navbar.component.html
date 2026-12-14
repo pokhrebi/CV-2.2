@@ -1,4 +1,4 @@
-<nav class="nav-wrap" [class.scrolled]="scrolled" [class.menu-is-open]="menuOpen">
+<nav class="nav-wrap" [class.scrolled]="scrolled" [class.menu-is-open]="menuOpen" aria-label="Main">
   <div class="nav">
     <a routerLink="/" class="logo" (click)="closeMenu()">Bhakti Pokhrel</a>
 
@@ -127,7 +127,9 @@
   role="dialog"
   aria-modal="true"
   aria-label="Site navigation"
-  [attr.aria-hidden]="!menuOpen">
+  [attr.aria-hidden]="!menuOpen"
+  [attr.inert]="menuOpen ? null : ''"
+  (keydown)="onDrawerKeydown($event)">
 
   <div class="mobile-menu-inner">
     <div class="mobile-nav-eyebrow">
@@ -255,7 +257,7 @@
           <span class="pulse-dot"></span>
           <span>Open to conversations</span>
         </div>
-        <a href="https://www.linkedin.com/in/bhaktipokhrel" target="_blank" rel="noopener" class="mobile-linkedin">
+        <a href="https://www.linkedin.com/in/bhaktipokhrel" target="_blank" rel="noopener noreferrer" class="mobile-linkedin" aria-label="LinkedIn profile (opens in a new tab)">
           LinkedIn ↗
         </a>
       </div>

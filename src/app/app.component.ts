@@ -1,4 +1,7 @@
 import { Component, OnInit, OnDestroy, NgZone } from '@angular/core';
+import { Router, NavigationEnd } from '@angular/router';
+import { Subscription } from 'rxjs';
+import { filter } from 'rxjs/operators';
 import { AuthService } from './core/services/auth.service';
 
 @Component({
@@ -12,8 +15,10 @@ export class AppComponent implements OnInit, OnDestroy {
   private domObserver?: MutationObserver;
   private revealScanQueued = false;
   private readonly onScroll = () => this.queueProgressUpdate();
+  private navSub?: Subscription;
+  private firstNavigation = true;
 
-  constructor(public authService: AuthService, private zone: NgZone) {}
+  constructor(public authService: AuthService, private zone: NgZone, private router: Router) {}
 
   ngOnInit(): void {
     document.body.classList.add('page-loaded');
@@ -25,10 +30,31 @@ export class AppComponent implements OnInit, OnDestroy {
       this.setupRevealObserver();
     });
     this.queueProgressUpdate();
+
+    // Screen readers get no signal when an SPA swaps pages; move focus to <main> after
+    // each in-app navigation (not the first load) so the new page is announced from the top.
+    this.navSub = this.router.events
+      .pipe(filter((e): e is NavigationEnd => e instanceof NavigationEnd))
+      .subscribe((e) => {
+        if (this.firstNavigation) {
+          this.firstNavigation = false;
+          return;
+        }
+        if (e.urlAfterRedirects.includes('#')) return;
+        setTimeout(() => document.getElementById('main-content')?.focus({ preventScroll: true }));
+      });
+  }
+
+  skipToMain(event: Event): void {
+    event.preventDefault();
+    const main = document.getElementById('main-content');
+    main?.focus();
+    main?.scrollIntoView();
   }
 
   ngOnDestroy(): void {
     window.removeEventListener('scroll', this.onScroll);
+    this.navSub?.unsubscribe();
     this.revealObserver?.disconnect();
     this.domObserver?.disconnect();
     if (this.scrollRafId !== null) cancelAnimationFrame(this.scrollRafId);

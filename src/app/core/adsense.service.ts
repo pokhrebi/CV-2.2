@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { Router, NavigationEnd } from '@angular/router';
 import { filter } from 'rxjs/operators';
+import { ConsentService } from './services/consent.service';
 
 @Injectable({
   providedIn: 'root'
@@ -9,7 +10,7 @@ export class AdsenseService {
   readonly clientId = 'ca-pub-8493367997657434';
   private isAdBlockerActive = false;
 
-  constructor(private router: Router) {
+  constructor(private router: Router, private consent: ConsentService) {
     this.initSpaTracking();
   }
 
@@ -17,7 +18,7 @@ export class AdsenseService {
    * Safe execution of Google AdSense push on an ad slot
    */
   pushAd(): void {
-    if (typeof window === 'undefined') return;
+    if (typeof window === 'undefined' || !this.consent.adsAllowed) return;
 
     try {
       const adsbygoogle = (window as any).adsbygoogle || [];
@@ -45,6 +46,7 @@ export class AdsenseService {
       .subscribe(() => {
         // Give the DOM 150ms to settle after route transition
         setTimeout(() => {
+          if (!this.consent.adsAllowed) return;
           try {
             if ((window as any).adsbygoogle && typeof (window as any).adsbygoogle.push === 'function') {
               // Trigger page-level ad check for single-page app transitions

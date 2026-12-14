@@ -1,73 +1,269 @@
 <section class="privacy-section">
   <div class="container container-narrow">
-    <span class="eyebrow reveal">Transparency &amp; Legal</span>
-    <h1 class="reveal" style="margin-bottom: 2rem;">Privacy &amp; Advertising Disclosure</h1>
-    <p class="reveal" style="font-size: 0.95rem; color: var(--text-muted); margin-bottom: 2.5rem;">
-      Last updated: September 2026 · Committed to transparency, data protection, and user trust.
+    <span class="eyebrow">Transparency &amp; Legal</span>
+    <h1 style="margin-bottom: 1.5rem;">Privacy Policy &amp; Accessibility Statement</h1>
+    <p class="policy-meta">
+      Effective and last updated: <time datetime="2026-12-14">December 14, 2026</time>
     </p>
 
-    <div class="privacy-content reveal">
-      <article style="margin-bottom: 2.5rem;">
-        <h2>1. Overview</h2>
-        <p>
-          This website (<strong>bhaktipokhrel.com</strong>) is the personal professional portfolio of Bhakti Pokhrel.
-          We respect your privacy and strive to be completely clear about any cookies, analytics, or third-party advertising partners utilized on this site.
-        </p>
-      </article>
+    <div class="privacy-content">
+      <p>
+        This policy explains what information <strong>bhaktipokhrel.com</strong> (the "site") collects, why, who it is
+        shared with, how long it is kept, and the choices and rights you have. The site is the personal portfolio and blog
+        of Bhakti Pokhrel, an individual based in Cincinnati, Ohio, USA ("I", "me", "we"), who is responsible for
+        the personal information described here.
+      </p>
 
-      <article style="margin-bottom: 2.5rem;">
-        <h2>2. Google AdSense &amp; Third-Party Advertising</h2>
-        <p>
-          We use <strong>Google AdSense</strong> (Publisher ID: <code>ca-pub-8493367997657434</code>) to serve advertisements when you visit our website.
-          In accordance with Google's policies and industry standards:
-        </p>
-        <ul style="margin: 1rem 0 1.5rem 1.5rem; color: var(--text-muted); line-height: 1.8;">
-          <li>
-            <strong>Third-Party Cookies:</strong> Third-party vendors, including Google, use cookies to serve ads based on a user's prior visits to this website or other websites on the internet.
-          </li>
-          <li>
-            <strong>Personalized Ads:</strong> Google's use of advertising cookies enables it and its partners to serve ads to users based on their visit to this site and/or other sites across the web.
-          </li>
-          <li>
-            <strong>User Choice &amp; Opt-Out:</strong> You may opt out of personalized advertising at any time by visiting
-            <a href="https://www.google.com/settings/ads" target="_blank" rel="noopener" style="text-decoration: underline;">Google Ads Settings</a>.
-            Alternatively, you can opt out of third-party vendors' use of cookies for personalized advertising by visiting
-            <a href="https://www.aboutads.info/choices/" target="_blank" rel="noopener" style="text-decoration: underline;">aboutads.info</a>
-            or the
-            <a href="https://www.youronlinechoices.com/" target="_blank" rel="noopener" style="text-decoration: underline;">Your Online Choices</a> portal.
-          </li>
+      <nav class="policy-toc" aria-labelledby="toc-title">
+        <h2 id="toc-title">Contents</h2>
+        <ol>
+          <li><a routerLink="/privacy" fragment="summary">Summary</a></li>
+          <li><a routerLink="/privacy" fragment="collect">Information collected</a></li>
+          <li><a routerLink="/privacy" fragment="cookies">Cookies, local storage &amp; your ad choices</a></li>
+          <li><a routerLink="/privacy" fragment="use">How information is used &amp; legal bases</a></li>
+          <li><a routerLink="/privacy" fragment="sharing">Service providers &amp; sharing</a></li>
+          <li><a routerLink="/privacy" fragment="public">What is public</a></li>
+          <li><a routerLink="/privacy" fragment="retention">Retention &amp; deletion</a></li>
+          <li><a routerLink="/privacy" fragment="rights">Your privacy rights</a></li>
+          <li><a routerLink="/privacy" fragment="california">California &amp; other U.S. state notice</a></li>
+          <li><a routerLink="/privacy" fragment="eea">EEA, UK &amp; Swiss visitors</a></li>
+          <li><a routerLink="/privacy" fragment="children">Children</a></li>
+          <li><a routerLink="/privacy" fragment="security">Security &amp; international transfers</a></li>
+          <li><a routerLink="/privacy" fragment="changes">Changes to this policy</a></li>
+          <li><a routerLink="/privacy" fragment="contact">Contact</a></li>
+          <li><a routerLink="/privacy" fragment="accessibility">Accessibility statement</a></li>
+        </ol>
+      </nav>
+
+      <section id="summary" aria-labelledby="h-summary">
+        <h2 id="h-summary">1. Summary</h2>
+        <ul>
+          <li>You can read the whole site without an account. Nothing is collected from you directly unless you sign in, comment, vote, write a post or email me.</li>
+          <li>The site shows ads from <strong>Google AdSense</strong>. Ads are non-personalized unless you choose "Accept all", and you can turn them off entirely. Change your choice any time with <button type="button" class="inline-link-btn" (click)="consent.openPreferences()">Cookie preferences</button> (also in the footer).</li>
+          <li>I do <strong>not</strong> sell your personal information for money. Personalized advertising may count as "sharing" under California law; it is off unless you opt in, and a Global Privacy Control signal always turns it off.</li>
+          <li>I do not use analytics or tracking tools other than what Google AdSense itself does.</li>
+          <li>You can ask for a copy of your data, or for it to be corrected or deleted, by emailing <a href="mailto:myphotosfirst@gmail.com?subject=Privacy%20request">myphotosfirst&#64;gmail.com</a>.</li>
         </ul>
-      </article>
+      </section>
 
-      <article style="margin-bottom: 2.5rem;">
-        <h2>3. ads.txt Transparency</h2>
-        <p>
-          In compliance with the IAB Tech Lab's Authorized Digital Sellers (ads.txt) initiative, this site publishes an
-          official <code>ads.txt</code> record at
-          <a routerLink="/ads.txt" href="/ads.txt" target="_blank" style="text-decoration: underline;">/ads.txt</a>,
-          authorizing Google AdSense as an authorized direct inventory seller (<code>google.com, pub-8493367997657434, DIRECT, f08c47fec0942fa0</code>).
-        </p>
-      </article>
+      <section id="collect" aria-labelledby="h-collect">
+        <h2 id="h-collect">2. Information collected</h2>
+        <h3>a. Information you provide</h3>
+        <ul>
+          <li><strong>Account (optional).</strong> If you sign in to the blog with Google or with an email and password, I receive your email address, your display name and, for Google sign-in, your profile photo URL. Passwords are handled by Google Firebase Authentication and are never visible to me.</li>
+          <li><strong>Author profile.</strong> Signing in creates a profile that records your email, name, photo URL, role, approval status and when it was created and last updated.</li>
+          <li><strong>Content you post.</strong> Blog posts, comments and up/down votes, together with your name, photo URL, account ID and the time they were posted.</li>
+          <li><strong>Messages.</strong> The contact form does not send or store anything on this site. It opens your own email app with the message filled in. If you send it, I receive your email and anything you wrote, as with any email.</li>
+        </ul>
+        <h3>b. Information collected automatically</h3>
+        <ul>
+          <li><strong>Advertising data (Google).</strong> When ads are enabled, Google receives your IP address, device and browser details, the page you are viewing, and cookie or device identifiers, to serve and measure ads and prevent fraud. See <a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener noreferrer">how Google uses information from sites that use its services<span class="sr-only"> (opens in a new tab)</span></a>.</li>
+          <li><strong>Server and network logs.</strong> The site is hosted on GitHub Pages and routed through Cloudflare. Like any web host, they process your IP address, browser user agent and the URLs requested, to deliver pages and for security. I do not get personal logs from them.</li>
+          <li><strong>Fonts and images.</strong> Pages load fonts from Google Fonts and some article images from Unsplash. Your browser sends those services your IP address and browser details when it fetches them.</li>
+        </ul>
+        <p>I do not collect sensitive information (such as health, financial or government ID data). Please do not include it in posts, comments or emails.</p>
+      </section>
 
-      <article style="margin-bottom: 2.5rem;">
-        <h2>4. Contact Form &amp; Personal Data</h2>
+      <section id="cookies" aria-labelledby="h-cookies">
+        <h2 id="h-cookies">3. Cookies, local storage &amp; your ad choices</h2>
+        <div class="table-scroll" role="region" aria-label="Cookies and storage used" tabindex="0">
+          <table class="policy-table">
+            <caption class="sr-only">Cookies and browser storage used by this site</caption>
+            <thead>
+              <tr><th scope="col">Name / type</th><th scope="col">Set by</th><th scope="col">Purpose</th><th scope="col">Category</th><th scope="col">Duration</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><code>theme</code> (local storage)</td><td>This site</td><td>Remembers light or dark mode</td><td>Strictly necessary</td><td>Until you clear it</td></tr>
+              <tr><td><code>bp_consent_v2</code> (local storage)</td><td>This site</td><td>Remembers your cookie and ad choice</td><td>Strictly necessary</td><td>Until you clear it or change it</td></tr>
+              <tr><td>Firebase Auth session (IndexedDB)</td><td>Google Firebase</td><td>Keeps you signed in, only if you sign in</td><td>Strictly necessary</td><td>Until you sign out</td></tr>
+              <tr><td>Advertising cookies (e.g. <code>__gads</code>, <code>__gpi</code>, <code>IDE</code>)</td><td>Google AdSense</td><td>Serving ads, frequency capping, fraud prevention, measurement and, only if you opt in, personalization</td><td>Advertising</td><td>Up to 13 months (set by Google)</td></tr>
+              <tr><td>Security cookies (e.g. <code>__cf_bm</code>)</td><td>Cloudflare</td><td>Bot protection</td><td>Strictly necessary</td><td>About 30 minutes</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <h3>Your choices</h3>
+        <ul>
+          <li><strong>Accept all:</strong> ads are shown and Google may personalize them.</li>
+          <li><strong>No choice yet, or "Customize" with personalization off:</strong> only non-personalized (contextual) ads are shown. Google may still use cookies for frequency capping, fraud prevention and aggregated reporting.</li>
+          <li><strong>Reject non-essential:</strong> no ad requests are made at all.</li>
+          <li><strong>Global Privacy Control:</strong> if your browser sends a GPC signal, personalized ads stay off whatever else you choose.</li>
+          <li>You can also manage Google ad personalization at <a href="https://adssettings.google.com" target="_blank" rel="noopener noreferrer">Google Ad Settings<span class="sr-only"> (opens in a new tab)</span></a>, opt out of interest-based ads from participating companies at <a href="https://optout.aboutads.info/" target="_blank" rel="noopener noreferrer">aboutads.info<span class="sr-only"> (opens in a new tab)</span></a> or <a href="https://www.youronlinechoices.eu/" target="_blank" rel="noopener noreferrer">youronlinechoices.eu<span class="sr-only"> (opens in a new tab)</span></a>, and block or delete cookies in your browser settings.</li>
+        </ul>
         <p>
-          When you use our contact form, your name, email address, subject, and message are transmitted directly to prepare a communication.
-          We never sell, rent, or trade your personal contact information to any third parties or advertisers.
+          <button type="button" class="btn btn-ghost" (click)="consent.openPreferences()">Open cookie preferences</button>
         </p>
-      </article>
+        <p>"Do Not Track" browser signals have no agreed standard, so the site does not respond to them. It does honor Global Privacy Control, as described above.</p>
+      </section>
 
-      <article style="margin-bottom: 2.5rem;">
-        <h2>5. Questions &amp; Inquiries</h2>
+      <section id="use" aria-labelledby="h-use">
+        <h2 id="h-use">4. How information is used &amp; legal bases</h2>
+        <ul>
+          <li><strong>To run the blog</strong> (sign-in, author approval, publishing, comments, votes, moderation). Legal basis: performance of the service you ask for.</li>
+          <li><strong>To keep the site secure</strong> and prevent spam and abuse. Legal basis: legitimate interests.</li>
+          <li><strong>To show ads</strong> that fund the site. Legal basis: your consent for personalized ads (and, where the law requires it, for any advertising cookies); legitimate interests for non-personalized ads where the law allows.</li>
+          <li><strong>To reply to you</strong> when you email me. Legal basis: legitimate interests and your request.</li>
+          <li><strong>To meet legal obligations</strong> and enforce these terms.</li>
+        </ul>
+        <p>I do not use your information for automated decisions that have legal or similarly significant effects on you, and I do not train AI models on it.</p>
+      </section>
+
+      <section id="sharing" aria-labelledby="h-sharing">
+        <h2 id="h-sharing">5. Service providers &amp; sharing</h2>
+        <p>Personal information is shared only with these providers, which process it to run the site:</p>
+        <ul>
+          <li><strong>Google LLC</strong>: Firebase Authentication and Cloud Firestore (accounts and blog data, stored in the United States), Google AdSense (ads) and Google Fonts. See the <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">Google Privacy Policy<span class="sr-only"> (opens in a new tab)</span></a> and <a href="https://firebase.google.com/support/privacy" target="_blank" rel="noopener noreferrer">Firebase privacy information<span class="sr-only"> (opens in a new tab)</span></a>.</li>
+          <li><strong>GitHub, Inc.</strong> (GitHub Pages hosting) and <strong>Cloudflare, Inc.</strong> (content delivery and security).</li>
+          <li><strong>Unsplash</strong> (some article images).</li>
+        </ul>
         <p>
-          If you have questions regarding this Privacy &amp; Advertising Disclosure, please reach out via our
-          <a routerLink="/contact" style="text-decoration: underline;">contact form</a>.
+          I may also disclose information when the law requires it, to protect the rights, safety or property of
+          users or others, or to someone who takes over the site (they would remain bound by this policy). I do not sell
+          personal information for money and do not share it with data brokers.
         </p>
-      </article>
+      </section>
+
+      <section id="public" aria-labelledby="h-public">
+        <h2 id="h-public">6. What is public</h2>
+        <p>
+          Published posts, comments and their author name and photo can be seen by anyone and may be indexed by search
+          engines. Your email address is never shown publicly. Vote totals are public; who voted is not shown.
+        </p>
+      </section>
+
+      <section id="retention" aria-labelledby="h-retention">
+        <h2 id="h-retention">7. Retention &amp; deletion</h2>
+        <ul>
+          <li><strong>Account and profile:</strong> kept until you ask me to delete them. I may delete accounts that never post or comment after 24 months.</li>
+          <li><strong>Posts, comments and votes:</strong> kept until you delete them, an administrator removes them, or your account is deleted. You can delete your own comments and posts at any time. Deleting a post also deletes its comments and votes.</li>
+          <li><strong>Emails:</strong> kept as long as needed to reply and for my records, normally no longer than 24 months.</li>
+          <li><strong>Data in your browser</strong> (theme, consent choice, sign-in session): kept until you sign out or clear your browser storage.</li>
+          <li><strong>Advertising data</strong> is kept by Google under its own retention policies.</li>
+        </ul>
+        <p>Deleted data may remain in provider backups for a limited time before it is overwritten.</p>
+      </section>
+
+      <section id="rights" aria-labelledby="h-rights">
+        <h2 id="h-rights">8. Your privacy rights</h2>
+        <p>Depending on where you live, you may have the right to:</p>
+        <ul>
+          <li>know about and get a copy of the personal information I hold about you (in a portable format);</li>
+          <li>have inaccurate information corrected;</li>
+          <li>have your information deleted;</li>
+          <li>opt out of the "sale" or "sharing" of personal information and of targeted advertising;</li>
+          <li>object to or restrict certain processing, and withdraw consent at any time (withdrawing doesn't affect processing already done);</li>
+          <li>appeal a decision I make about your request, and complain to your data protection or consumer protection authority.</li>
+        </ul>
+        <p>
+          To make a request, email <a href="mailto:myphotosfirst@gmail.com?subject=Privacy%20request">myphotosfirst&#64;gmail.com</a>
+          from the address tied to your account, or tell me how to reach you. I will confirm your identity in proportion to the
+          request, reply within 30 days (45 days where U.S. state law allows, extendable once if necessary with notice), and
+          never charge you or treat you differently for exercising your rights. An authorized agent may make a request
+          for you with written permission. If I deny a request, you can appeal by replying with "Appeal" in the subject line;
+          I will answer the appeal within 45 days.
+        </p>
+      </section>
+
+      <section id="california" aria-labelledby="h-california">
+        <h2 id="h-california">9. California &amp; other U.S. state notice</h2>
+        <p>
+          This notice is for residents of California (CCPA/CPRA) and of other states with similar laws (for example
+          Colorado, Connecticut, Virginia, Utah, Texas, Oregon). In the past 12 months the site has collected:
+        </p>
+        <ul>
+          <li><strong>Identifiers</strong> (name, email, account ID, IP address, cookie IDs), from you and your device, for the purposes in section 4, disclosed to the service providers in section 5;</li>
+          <li><strong>Internet or network activity</strong> (pages viewed, ad interactions), from your device, for ads and security, disclosed to Google and Cloudflare;</li>
+          <li><strong>User-generated content</strong> (posts, comments, votes), from you, for the blog, made public as described in section 6;</li>
+          <li><strong>Inferences</strong> used for ad personalization, made by Google, only if you opt in.</li>
+        </ul>
+        <p>
+          No personal information is sold for money. If you choose "Accept all", allowing Google to personalize ads may
+          count as "sharing" for cross-context behavioral advertising or "targeted advertising". To opt out, choose
+          <button type="button" class="inline-link-btn" (click)="consent.openPreferences()">Do Not Sell or Share My Personal Information</button>
+          and turn off personalized ads, or turn on Global Privacy Control in your browser. I do not knowingly sell or
+          share the personal information of anyone under 16, and I do not use or disclose sensitive personal information.
+        </p>
+      </section>
+
+      <section id="eea" aria-labelledby="h-eea">
+        <h2 id="h-eea">10. EEA, UK &amp; Swiss visitors</h2>
+        <p>
+          For visitors in the European Economic Area, the United Kingdom or Switzerland, the controller is Bhakti Pokhrel
+          (contact details below). The legal bases are listed in section 4. Google may also show its own consent message,
+          as required by its EU user consent policy. Your information is processed in the United States; transfers rely on
+          the providers' EU-U.S. Data Privacy Framework certification and/or Standard Contractual Clauses. You can complain
+          to your local supervisory authority.
+        </p>
+      </section>
+
+      <section id="children" aria-labelledby="h-children">
+        <h2 id="h-children">11. Children</h2>
+        <p>
+          The site is meant for a general, professional audience and is not directed to children under 13 (or under 16 in
+          the EEA and UK). I do not knowingly collect their personal information, and accounts are not intended for them.
+          If you think a child has given me personal information, email me and I will delete it.
+        </p>
+      </section>
+
+      <section id="security" aria-labelledby="h-security">
+        <h2 id="h-security">12. Security &amp; international transfers</h2>
+        <p>
+          The site is served only over HTTPS. Accounts are managed by Firebase Authentication. Database access is limited by
+          server-side security rules: only you can change your profile and content, only approved authors can publish, and only
+          administrators can moderate. No system is perfectly secure; if a breach affects your personal information, I will
+          notify you and the authorities as the law requires.
+        </p>
+      </section>
+
+      <section id="changes" aria-labelledby="h-changes">
+        <h2 id="h-changes">13. Changes to this policy</h2>
+        <p>
+          If this policy changes, the date at the top will change. For significant changes, such as new uses of your data,
+          I will show a notice on the site and, where the law requires it, ask for your consent again.
+        </p>
+      </section>
+
+      <section id="contact" aria-labelledby="h-contact">
+        <h2 id="h-contact">14. Contact</h2>
+        <p>
+          Bhakti Pokhrel · Cincinnati, Ohio, USA<br />
+          Email: <a href="mailto:myphotosfirst@gmail.com?subject=Privacy%20request">myphotosfirst&#64;gmail.com</a><br />
+          Advertising sellers file: <a href="/ads.txt">ads.txt</a>
+        </p>
+      </section>
+
+      <section id="accessibility" aria-labelledby="h-accessibility">
+        <h2 id="h-accessibility">15. Accessibility statement</h2>
+        <p>
+          I want everyone, including people with disabilities, to be able to use this site. The goal is to meet the
+          <a href="https://www.w3.org/TR/WCAG22/" target="_blank" rel="noopener noreferrer">Web Content Accessibility Guidelines (WCAG) 2.2<span class="sr-only"> (opens in a new tab)</span></a>
+          at level AA, the standard referenced by the ADA and Section 508.
+        </p>
+        <h3>What has been done</h3>
+        <ul>
+          <li>A "Skip to main content" link, labeled navigation and page regions, and headings in order;</li>
+          <li>Full keyboard use with a visible focus outline; dialogs move focus inside, keep it there, close with <kbd>Esc</kbd> and return focus;</li>
+          <li>Text alternatives for images and labels for icon buttons and form fields; errors are announced to screen readers;</li>
+          <li>Text colors that meet AA contrast in both light and dark themes;</li>
+          <li>Respect for the "reduce motion" setting, Windows high-contrast mode and zooming text to 200%;</li>
+          <li>Touch targets of at least 44 × 44 pixels on mobile.</li>
+        </ul>
+        <h3>Known limitations</h3>
+        <ul>
+          <li>The interactive project demos and the skills chart are visual; the same information is given in text next to them.</li>
+          <li>Ads come from Google and I can't fully control how accessible they are.</li>
+          <li>Posts written by guest authors may not always meet every guideline.</li>
+        </ul>
+        <h3>Feedback</h3>
+        <p>
+          If something is hard to use, or you need content in another format, email
+          <a href="mailto:myphotosfirst@gmail.com?subject=Accessibility">myphotosfirst&#64;gmail.com</a> with the page
+          address and the problem. I aim to reply within 5 business days.
+        </p>
+      </section>
     </div>
 
-    <div style="margin-top: 3rem; padding-top: 1.5rem; border-top: 1px solid var(--line);">
-      <a routerLink="/" class="btn btn-ghost">← Return to home</a>
+    <div style="margin-top: 3rem; padding-top: 2rem; border-top: 1px solid var(--line);">
+      <a routerLink="/" class="btn btn-ghost"><span aria-hidden="true">←</span> Back to Home</a>
     </div>
   </div>
 </section>

@@ -31,7 +31,8 @@
           <line x1="21" y1="21" x2="16.65" y2="16.65"/>
         </svg>
         <input
-          type="text"
+          type="search"
+          aria-label="Search articles"
           class="blog-search-input"
           placeholder="Search articles, topics, sources..."
           [(ngModel)]="searchQuery"
@@ -290,9 +291,9 @@
 
   <!-- Delete Confirmation Modal -->
   @if (postToDelete) {
-    <div class="confirm-modal-backdrop">
-      <div class="confirm-modal-dialog">
-        <h3>Delete Article?</h3>
+    <div class="confirm-modal-backdrop" (click)="cancelDelete()">
+      <div class="confirm-modal-dialog" (click)="$event.stopPropagation()" appDialog dialogLabelledBy="list-del-title" (dismiss)="cancelDelete()">
+        <h3 id="list-del-title">Delete Article?</h3>
         <p>
           Are you sure you want to delete <strong>"{{ postToDelete.title }}"</strong>? This action permanently removes the post from Firestore and cannot be undone.
         </p>
@@ -326,7 +327,7 @@
   <!-- Pending Approval Notice Modal -->
   @if (showPendingApprovalModal) {
     <div class="confirm-modal-backdrop" (click)="showPendingApprovalModal = false">
-      <div class="confirm-modal-dialog" (click)="$event.stopPropagation()">
+      <div class="confirm-modal-dialog" (click)="$event.stopPropagation()" appDialog dialogLabelledBy="pending-title" (dismiss)="showPendingApprovalModal = false">
         <div class="confirm-icon-box warning">
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <circle cx="12" cy="12" r="10"/>
@@ -334,7 +335,7 @@
             <line x1="12" y1="16" x2="12.01" y2="16"/>
           </svg>
         </div>
-        <h3 class="confirm-title">Account Approval Pending</h3>
+        <h3 class="confirm-title" id="pending-title">Account Approval Pending</h3>
         <p class="confirm-desc">
           Your author account is registered but awaiting approval by the administrator.
           You will be able to write, edit, and publish articles once approved.

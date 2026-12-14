@@ -1,9 +1,9 @@
 <div class="editor-modal-backdrop" (click)="onBackdropClick($event)">
-  <div class="editor-modal-dialog">
+  <div class="editor-modal-dialog" appDialog dialogLabelledBy="editor-modal-title">
     <div class="editor-modal-header">
       <div class="editor-title-group">
         <span class="editor-eyebrow">{{ isEditMode ? 'EDIT POST' : 'NEW BLOG POST' }}</span>
-        <h2 class="editor-modal-title">{{ isEditMode ? 'Edit Article' : 'Draft New Article' }}</h2>
+        <h2 class="editor-modal-title" id="editor-modal-title">{{ isEditMode ? 'Edit Article' : 'Draft New Article' }}</h2>
       </div>
 
       <div class="editor-header-actions">
@@ -105,7 +105,7 @@
               (dragleave)="onDragLeave($event)"
               (drop)="onDrop($event)"
               (click)="fileInput.click()">
-              <input
+              <input aria-label="Upload cover image"
                 #fileInput
                 type="file"
                 class="hidden-file-input"
@@ -179,7 +179,7 @@
             <div class="image-input-row direct-url-row">
               <span class="url-divider-text">Or enter image URL:</span>
               <div class="input-with-clear">
-                <input
+                <input aria-label="Cover image URL"
                   type="url"
                   class="editor-input"
                   [(ngModel)]="imageUrl"
@@ -356,13 +356,13 @@
             }
             <!-- Add Source Input Row -->
             <div class="add-link-grid">
-              <input
+              <input aria-label="Source title"
                 type="text"
                 class="editor-input"
                 [(ngModel)]="newSourceTitle"
                 placeholder="Source Title (e.g., Google Cloud Architecture Guide)"
                 />
-              <input
+              <input aria-label="Source URL"
                 type="url"
                 class="editor-input"
                 [(ngModel)]="newSourceUrl"
@@ -409,12 +409,12 @@
             }
             <!-- Add Social Link Row -->
             <div class="add-social-grid">
-              <select class="editor-select" [(ngModel)]="newSocialPlatform">
+              <select aria-label="Social platform" class="editor-select" [(ngModel)]="newSocialPlatform">
                 @for (opt of socialPlatformOptions; track opt) {
                   <option [value]="opt">{{ opt }}</option>
                 }
               </select>
-              <input
+              <input aria-label="Social profile URL"
                 type="url"
                 class="editor-input"
                 [(ngModel)]="newSocialUrl"
@@ -452,10 +452,10 @@
               @if (showAds) {
                 <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; padding-left: 1.85rem;">
                   <div class="form-group" style="margin-bottom: 0;">
-                    <label class="field-label" style="font-size: 0.8rem;">
+                    <label class="field-label" for="ad-slot-inarticle" style="font-size: 0.8rem;">
                       <span>In-Article Ad Slot ID (Optional)</span>
                     </label>
-                    <input
+                    <input id="ad-slot-inarticle"
                       type="text"
                       class="editor-input"
                       [(ngModel)]="adSlotId"
@@ -463,10 +463,10 @@
                       />
                   </div>
                   <div class="form-group" style="margin-bottom: 0;">
-                    <label class="field-label" style="font-size: 0.8rem;">
+                    <label class="field-label" for="ad-slot-bottom" style="font-size: 0.8rem;">
                       <span>Bottom Display Ad Slot ID (Optional)</span>
                     </label>
-                    <input
+                    <input id="ad-slot-bottom"
                       type="text"
                       class="editor-input"
                       [(ngModel)]="bottomAdSlotId"

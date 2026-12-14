@@ -10,53 +10,54 @@
         </p>
 
         <div class="contact-details">
-          <a href="https://www.linkedin.com/in/bhaktipokhrel" target="_blank" rel="noopener">Connect on LinkedIn →</a>
+          <a href="https://www.linkedin.com/in/bhaktipokhrel" target="_blank" rel="noopener noreferrer">Connect on LinkedIn <span aria-hidden="true">→</span><span class="sr-only"> (opens in a new tab)</span></a>
           <div style="font-size: 0.9rem; color: var(--text-muted); line-height: 1.6; margin-top: 0.5rem;">
             <span>Cincinnati, OH</span> · <span>Open to opportunities &amp; discussions</span>
           </div>
         </div>
       </div>
 
-      <form class="contact-form reveal" (ngSubmit)="submitForm()" #contactForm="ngForm">
+      <form class="contact-form reveal" (ngSubmit)="submitForm()" #contactForm="ngForm" aria-label="Contact form" novalidate>
+        <p class="help-text" style="margin-top:0;">All fields are required. Submitting opens your email app with the message pre-filled; nothing is stored on this site.</p>
         <div class="form-group">
           <label for="name">Name</label>
-          <input type="text" id="name" placeholder="Your full name" required [(ngModel)]="name" name="name" #nameInput="ngModel" autocomplete="name">
+          <input type="text" id="name" placeholder="Your full name" required [(ngModel)]="name" name="name" #nameInput="ngModel" aria-required="true" [attr.aria-invalid]="nameInput.invalid && nameInput.touched" aria-describedby="name-error" autocomplete="name">
           @if (nameInput.invalid && nameInput.touched) {
-            <div class="error-message">Please enter your name.</div>
+            <div class="error-message" id="name-error">Please enter your name.</div>
           }
         </div>
 
         <div class="form-group">
           <label for="email">Email</label>
-          <input type="email" id="email" placeholder="you@example.com" required [(ngModel)]="email" name="email" #emailInput="ngModel" autocomplete="email">
+          <input type="email" id="email" placeholder="you@example.com" required [(ngModel)]="email" name="email" #emailInput="ngModel" aria-required="true" [attr.aria-invalid]="emailInput.invalid && emailInput.touched" aria-describedby="email-error" autocomplete="email">
           @if (emailInput.invalid && emailInput.touched) {
-            <div class="error-message">Please enter a valid email.</div>
+            <div class="error-message" id="email-error">Please enter a valid email.</div>
           }
         </div>
 
         <div class="form-group">
           <label for="subject">Subject</label>
-          <input type="text" id="subject" placeholder="What's this about?" required [(ngModel)]="subject" name="subject" #subjectInput="ngModel">
+          <input type="text" id="subject" placeholder="What's this about?" required [(ngModel)]="subject" name="subject" #subjectInput="ngModel" aria-required="true" [attr.aria-invalid]="subjectInput.invalid && subjectInput.touched" aria-describedby="subject-error">
           @if (subjectInput.invalid && subjectInput.touched) {
-            <div class="error-message">Please add a subject.</div>
+            <div class="error-message" id="subject-error">Please add a subject.</div>
           }
         </div>
 
         <div class="form-group">
           <label for="message">Message</label>
-          <textarea id="message" placeholder="Tell me a little about your project or question..." required [(ngModel)]="message" name="message" #messageInput="ngModel"></textarea>
+          <textarea id="message" placeholder="Tell me a little about your project or question..." required [(ngModel)]="message" name="message" #messageInput="ngModel" aria-required="true" [attr.aria-invalid]="messageInput.invalid && messageInput.touched" aria-describedby="message-error"></textarea>
           @if (messageInput.invalid && messageInput.touched) {
-            <div class="error-message">A short message helps.</div>
+            <div class="error-message" id="message-error">A short message helps.</div>
           }
         </div>
 
         <div class="form-group">
           <label for="math">Quick check — what is {{mathNum1}} + {{mathNum2}}?</label>
-          <input type="text" id="math" placeholder="Your answer" required [(ngModel)]="userMathAnswer" name="mathAnswer" inputmode="numeric">
-          <span class="help-text">Helps keep the bots away.</span>
+          <input type="text" id="math" placeholder="Your answer" required [(ngModel)]="userMathAnswer" name="mathAnswer" inputmode="numeric" aria-required="true" aria-describedby="math-help">
+          <span class="help-text" id="math-help">Helps keep the bots away.</span>
         </div>
 
-        <div class="form-group honeypot">
+        <div class="form-group honeypot" aria-hidden="true">
           <label for="website">Website</label>
           <input type="text" id="website" [(ngModel)]="honeypot" name="website" tabindex="-1" autocomplete="off">
         </div>
@@ -64,21 +65,21 @@
         <button class="btn" type="submit" [disabled]="!isFormValid() || isSubmitting">
           {{ isSubmitting ? 'Sending…' : 'Send message' }}
           @if (!isSubmitting) {
-            <span class="arrow">→</span>
+            <span class="arrow" aria-hidden="true">→</span>
           }
         </button>
 
         @if (formError) {
-          <div class="error-message" style="margin-top: 1rem;">
+          <div class="error-message" role="alert" style="margin-top: 1rem;">
             {{ formError }}
           </div>
         }
 
         @if (showSuccessMessage) {
-          <div class="success-message">
+          <div class="success-message" role="status">
             <div>
-              <h3>Message queued</h3>
-              <p>Your email client should open shortly — thanks for reaching out!</p>
+              <h2 style="font-size:1.1rem;">Almost there</h2>
+              <p>Your email app should open with the message ready — press send there to deliver it. If nothing opened, email <a href="mailto:myphotosfirst@gmail.com">myphotosfirst@gmail.com</a> directly.</p>
             </div>
           </div>
         }

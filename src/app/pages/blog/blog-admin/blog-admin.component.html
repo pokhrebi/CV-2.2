@@ -113,7 +113,8 @@
             <line x1="21" y1="21" x2="16.65" y2="16.65"/>
           </svg>
           <input
-            type="text"
+            type="search"
+            aria-label="Search posts"
             class="admin-search-input"
             placeholder="Search by title, description, or author..."
             [(ngModel)]="searchQuery"
@@ -211,7 +212,7 @@
       }
     </section>
     <!-- Data Table Content -->
-    <main class="table-container-card">
+    <div class="table-container-card">
       @if (isLoading && allPosts.length === 0) {
         <div class="loading-state">
           <div class="admin-spinner"></div>
@@ -468,7 +469,7 @@
           </nav>
         </footer>
       }
-    </main>
+    </div>
   }
 
   <!-- Author Approvals Section -->
@@ -592,7 +593,7 @@
   <!-- Single Post Delete Confirmation Modal -->
   @if (postToDelete) {
     <div class="confirm-modal-backdrop" (click)="postToDelete = null">
-      <div class="confirm-modal-dialog" (click)="$event.stopPropagation()">
+      <div class="confirm-modal-dialog" (click)="$event.stopPropagation()" appDialog dialogLabelledBy="admin-del-title" (dismiss)="postToDelete = null">
         <div class="confirm-icon-box danger">
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
@@ -600,7 +601,7 @@
             <line x1="12" y1="17" x2="12.01" y2="17"/>
           </svg>
         </div>
-        <h3 class="confirm-title">Delete Blog Post</h3>
+        <h3 class="confirm-title" id="admin-del-title">Delete Blog Post</h3>
         <p class="confirm-desc">
           Are you sure you want to permanently delete <strong>"{{ postToDelete.title }}"</strong>?
           This action removes the document from Firestore and cannot be undone.
@@ -620,7 +621,7 @@
   <!-- Batch Delete Confirmation Modal -->
   @if (isBatchDeleting) {
     <div class="confirm-modal-backdrop" (click)="isBatchDeleting = false">
-      <div class="confirm-modal-dialog" (click)="$event.stopPropagation()">
+      <div class="confirm-modal-dialog" (click)="$event.stopPropagation()" appDialog dialogLabelledBy="admin-batch-title" (dismiss)="isBatchDeleting = false">
         <div class="confirm-icon-box danger">
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
@@ -628,7 +629,7 @@
             <line x1="12" y1="17" x2="12.01" y2="17"/>
           </svg>
         </div>
-        <h3 class="confirm-title">Batch Delete {{ selectedPostIds.size }} Articles</h3>
+        <h3 class="confirm-title" id="admin-batch-title">Batch Delete {{ selectedPostIds.size }} Articles</h3>
         <p class="confirm-desc">
           You are about to delete <strong>{{ selectedPostIds.size }} selected posts</strong> from Firestore.
           This action is irreversible.

@@ -9,7 +9,6 @@ import { SeoService } from '../../core/seo.service';
 export class ContactComponent implements OnInit {
   name: string = '';
   email: string = '';
-  phone: string = '';
   subject: string = '';
   message: string = '';
   showSuccessMessage: boolean = false;
@@ -50,19 +49,11 @@ export class ContactComponent implements OnInit {
     return emailRegex.test(email);
   }
 
-  validatePhone(phone: string): boolean {
-    // More flexible phone validation - allows various formats
-    const phoneRegex = /^[\+]?[\d\s\-\(\)\.]{10,15}$/;
-    const cleanedPhone = phone.replace(/[\s\-\(\)\.]/g, '');
-    return cleanedPhone.length >= 10 && cleanedPhone.length <= 15 && /^\d+$/.test(cleanedPhone);
-  }
-
   isFormValid(): boolean {
     const mathValid = !isNaN(parseInt(this.userMathAnswer)) && parseInt(this.userMathAnswer) === this.mathAnswer;
     return !!(
       this.name.trim() &&
       this.validateEmail(this.email) &&
-      this.validatePhone(this.phone) &&
       this.subject.trim() &&
       this.message.trim() &&
       mathValid &&
@@ -90,7 +81,6 @@ export class ContactComponent implements OnInit {
       const contactData = {
         from_name: this.name,
         from_email: this.email,
-        phone: this.phone,
         subject: this.subject,
         message: this.message,
         timestamp: new Date().toISOString()
@@ -102,7 +92,6 @@ export class ContactComponent implements OnInit {
       const bodyLines = [
         `Name: ${contactData.from_name}`,
         `Email: ${contactData.from_email}`,
-        `Phone: ${contactData.phone}`,
         '',
         contactData.message,
         '',
@@ -138,7 +127,6 @@ export class ContactComponent implements OnInit {
   resetForm(): void {
     this.name = '';
     this.email = '';
-    this.phone = '';
     this.subject = '';
     this.message = '';
     this.userMathAnswer = '';

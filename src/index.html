@@ -25,6 +25,19 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..600;1,9..144,300..500&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
 
+  <!-- Apply the visitor's ad choice before AdSense loads (see ConsentService).
+       No choice yet or Global Privacy Control: non-personalized ads only. Rejected: no ad requests. -->
+  <script>
+    (function () {
+      var w = window, c = null;
+      w.adsbygoogle = w.adsbygoogle || [];
+      try { c = JSON.parse(localStorage.getItem('bp_consent_v2') || 'null'); } catch (e) {}
+      var gpc = navigator.globalPrivacyControl === true;
+      if (c && c.ads === false) { w.adsbygoogle.pauseAdRequests = 1; }
+      if (!c || !c.ads || !c.personalizedAds || gpc) { w.adsbygoogle.requestNonPersonalizedAds = 1; }
+    })();
+  </script>
+
   <!-- Google AdSense - Single optimized asynchronous load -->
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8493367997657434"
      crossorigin="anonymous"></script>

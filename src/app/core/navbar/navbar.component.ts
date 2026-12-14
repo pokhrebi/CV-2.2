@@ -15,6 +15,7 @@ export class NavbarComponent implements OnInit, OnDestroy {
   private routerSub?: Subscription;
   private lockedScrollY = 0;
   private scrollLocked = false;
+  private menuOpener: HTMLElement | null = null;
   private readonly onScroll = () => this.checkScroll();
   private readonly onResize = () => {
     if (window.innerWidth > 860 && this.menuOpen) {
@@ -77,13 +78,39 @@ export class NavbarComponent implements OnInit, OnDestroy {
       this.closeMenu();
       return;
     }
+    this.menuOpener = document.activeElement as HTMLElement | null;
     this.menuOpen = true;
     this.lockScroll();
+    // Move keyboard/screen-reader focus into the drawer once it is no longer inert.
+    // The drawer fades in from visibility:hidden, which can't take focus until the transition starts; retry once.
+    const focusClose = () => {
+      const btn = document.querySelector<HTMLElement>('#mobile-nav-drawer .mobile-close-btn');
+      btn?.focus({ preventScroll: true });
+      return document.activeElement === btn;
+    };
+    setTimeout(() => { if (!focusClose()) setTimeout(focusClose, 280); }, 30);
   }
 
   closeMenu(): void {
+    const wasOpen = this.menuOpen;
     this.menuOpen = false;
     this.unlockScroll(true);
+    if (wasOpen && this.menuOpener && document.contains(this.menuOpener)) {
+      const opener = this.menuOpener;
+      setTimeout(() => opener.focus({ preventScroll: true }));
+    }
+    this.menuOpener = null;
+  }
+
+  /** Keep Tab inside the open drawer (it is aria-modal). */
+  onDrawerKeydown(event: KeyboardEvent): void {
+    if (event.key !== 'Tab' || !this.menuOpen) return;
+    const drawer = event.currentTarget as HTMLElement;
+    const items = Array.from(drawer.querySelectorAll<HTMLElement>('a[href], button:not([disabled])'));
+    if (!items.length) return;
+    const first = items[0], last = items[items.length - 1];
+    if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+    else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
   }
 
   /**

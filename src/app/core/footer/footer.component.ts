@@ -1,6 +1,7 @@
 import { Component } from '@angular/core';
 import { AuthService } from '../services/auth.service';
 import { FirebaseService } from '../services/firebase.service';
+import { ConsentService } from '../services/consent.service';
 
 @Component({
     selector: 'app-footer',
@@ -12,7 +13,8 @@ export class FooterComponent {
 
   constructor(
     public authService: AuthService,
-    public firebaseService: FirebaseService
+    public firebaseService: FirebaseService,
+    public consent: ConsentService
   ) {}
 
   async signOut(): Promise<void> {

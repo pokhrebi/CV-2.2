@@ -1,9 +1,11 @@
 import { Component, Input, AfterViewInit, ElementRef, ViewChild, ChangeDetectionStrategy, OnInit } from '@angular/core';
 import { AdsenseService } from '../../core/adsense.service';
+import { ConsentService } from '../../core/services/consent.service';
 
 @Component({
     selector: 'app-ad-banner',
     template: `
+    @if (adsAllowed) {
     <aside class="ad-unit-wrapper" [class.is-in-article]="layout === 'in-article'" [class.has-custom-class]="customClass" [ngClass]="customClass" [attr.aria-label]="label">
       <div class="ad-unit-header">
         <span class="ad-unit-label">
@@ -29,6 +31,7 @@ import { AdsenseService } from '../../core/adsense.service';
         </ins>
       </div>
     </aside>
+    }
     `,
     styles: [`
     .ad-unit-wrapper {
@@ -138,8 +141,11 @@ export class AdBannerComponent implements OnInit, AfterViewInit {
     return this.format;
   }
 
-  constructor(private adsenseService: AdsenseService) {
+  readonly adsAllowed: boolean;
+
+  constructor(private adsenseService: AdsenseService, consent: ConsentService) {
     this.clientId = this.adsenseService.clientId;
+    this.adsAllowed = consent.adsAllowed;
   }
 
   ngOnInit(): void {
