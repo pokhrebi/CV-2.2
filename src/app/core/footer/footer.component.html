@@ -18,26 +18,33 @@
 
       <!-- Seamless Sign In / Sign Out in footer -->
       <div class="footer-auth-row">
-        <button
-          *ngIf="!(firebaseService.currentUser$ | async)"
-          type="button"
-          class="footer-seamless-signin-btn"
-          (click)="authService.openAuthModal()">
-          Sign In
-        </button>
-        <div *ngIf="firebaseService.currentUser$ | async as user" class="footer-auth-user-wrap">
-          <span class="footer-user-email" [title]="user.email || ''">{{ user.displayName || user.email }}</span>
-          <span class="footer-dot-sep">·</span>
-          <a *ngIf="firebaseService.isAdmin()" routerLink="/blog/admin" class="footer-seamless-signin-btn" style="text-decoration: underline; text-decoration-style: dotted;">Admin</a>
-          <span *ngIf="firebaseService.isAdmin()" class="footer-dot-sep">·</span>
+        @if (!(firebaseService.currentUser$ | async)) {
           <button
             type="button"
             class="footer-seamless-signin-btn"
-            (click)="signOut()"
-            title="Sign out of account">
-            Sign Out
+            (click)="authService.openAuthModal()">
+            Sign In
           </button>
-        </div>
+        }
+        @if (firebaseService.currentUser$ | async; as user) {
+          <div class="footer-auth-user-wrap">
+            <span class="footer-user-email" [title]="user.email || ''">{{ user.displayName || user.email }}</span>
+            <span class="footer-dot-sep">·</span>
+            @if (firebaseService.isAdmin()) {
+              <a routerLink="/blog/admin" class="footer-seamless-signin-btn" style="text-decoration: underline; text-decoration-style: dotted;">Admin</a>
+            }
+            @if (firebaseService.isAdmin()) {
+              <span class="footer-dot-sep">·</span>
+            }
+            <button
+              type="button"
+              class="footer-seamless-signin-btn"
+              (click)="signOut()"
+              title="Sign out of account">
+              Sign Out
+            </button>
+          </div>
+        }
       </div>
     </div>
   </div>

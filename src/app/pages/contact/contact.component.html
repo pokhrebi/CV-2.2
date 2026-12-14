@@ -21,25 +21,33 @@
         <div class="form-group">
           <label for="name">Name</label>
           <input type="text" id="name" placeholder="Your full name" required [(ngModel)]="name" name="name" #nameInput="ngModel" autocomplete="name">
-          <div class="error-message" *ngIf="nameInput.invalid && nameInput.touched">Please enter your name.</div>
+          @if (nameInput.invalid && nameInput.touched) {
+            <div class="error-message">Please enter your name.</div>
+          }
         </div>
 
         <div class="form-group">
           <label for="email">Email</label>
           <input type="email" id="email" placeholder="you@example.com" required [(ngModel)]="email" name="email" #emailInput="ngModel" autocomplete="email">
-          <div class="error-message" *ngIf="emailInput.invalid && emailInput.touched">Please enter a valid email.</div>
+          @if (emailInput.invalid && emailInput.touched) {
+            <div class="error-message">Please enter a valid email.</div>
+          }
         </div>
 
         <div class="form-group">
           <label for="subject">Subject</label>
           <input type="text" id="subject" placeholder="What's this about?" required [(ngModel)]="subject" name="subject" #subjectInput="ngModel">
-          <div class="error-message" *ngIf="subjectInput.invalid && subjectInput.touched">Please add a subject.</div>
+          @if (subjectInput.invalid && subjectInput.touched) {
+            <div class="error-message">Please add a subject.</div>
+          }
         </div>
 
         <div class="form-group">
           <label for="message">Message</label>
           <textarea id="message" placeholder="Tell me a little about your project or question..." required [(ngModel)]="message" name="message" #messageInput="ngModel"></textarea>
-          <div class="error-message" *ngIf="messageInput.invalid && messageInput.touched">A short message helps.</div>
+          @if (messageInput.invalid && messageInput.touched) {
+            <div class="error-message">A short message helps.</div>
+          }
         </div>
 
         <div class="form-group">
@@ -55,19 +63,25 @@
 
         <button class="btn" type="submit" [disabled]="!isFormValid() || isSubmitting">
           {{ isSubmitting ? 'Sending…' : 'Send message' }}
-          <span class="arrow" *ngIf="!isSubmitting">→</span>
+          @if (!isSubmitting) {
+            <span class="arrow">→</span>
+          }
         </button>
 
-        <div class="error-message" *ngIf="formError" style="margin-top: 1rem;">
-          {{ formError }}
-        </div>
-
-        <div class="success-message" *ngIf="showSuccessMessage">
-          <div>
-            <h3>Message queued</h3>
-            <p>Your email client should open shortly — thanks for reaching out!</p>
+        @if (formError) {
+          <div class="error-message" style="margin-top: 1rem;">
+            {{ formError }}
           </div>
-        </div>
+        }
+
+        @if (showSuccessMessage) {
+          <div class="success-message">
+            <div>
+              <h3>Message queued</h3>
+              <p>Your email client should open shortly — thanks for reaching out!</p>
+            </div>
+          </div>
+        }
       </form>
     </div>
   </div>

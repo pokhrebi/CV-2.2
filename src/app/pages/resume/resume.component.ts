@@ -2,8 +2,9 @@ import { Component, OnInit } from '@angular/core';
 import { SeoService } from '../../core/seo.service';
 
 @Component({
-  selector: 'app-resume',
-  templateUrl: './resume.component.html'
+    selector: 'app-resume',
+    templateUrl: './resume.component.html',
+    standalone: false
 })
 export class ResumeComponent implements OnInit {
   copiedLink: boolean = false;

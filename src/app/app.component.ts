@@ -2,8 +2,9 @@ import { Component, OnInit, OnDestroy, NgZone } from '@angular/core';
 import { AuthService } from './core/services/auth.service';
 
 @Component({
-  selector: 'app-root',
-  templateUrl: './app.component.html'
+    selector: 'app-root',
+    templateUrl: './app.component.html',
+    standalone: false
 })
 export class AppComponent implements OnInit, OnDestroy {
   private scrollRafId: number | null = null;

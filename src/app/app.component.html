@@ -9,7 +9,8 @@
 <app-cookie-consent></app-cookie-consent>
 
 <!-- Seamless Global Auth Modal -->
-<app-auth-modal
-  *ngIf="authService.showAuthModal$ | async"
-  (close)="authService.closeAuthModal()">
-</app-auth-modal>
+@if (authService.showAuthModal$ | async) {
+  <app-auth-modal
+    (close)="authService.closeAuthModal()">
+  </app-auth-modal>
+}

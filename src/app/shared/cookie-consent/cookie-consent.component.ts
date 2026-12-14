@@ -1,23 +1,25 @@
 import { Component, OnInit } from '@angular/core';
 
 @Component({
-  selector: 'app-cookie-consent',
-  template: `
-    <div class="cookie-banner" *ngIf="showBanner" role="dialog" aria-live="polite" aria-label="Cookie and ad preferences">
-      <div class="cookie-content">
-        <p class="cookie-text">
-          We use cookies and Google AdSense to serve contextual ads and improve site experience.
-          Learn more in our <a routerLink="/privacy" class="cookie-link">Privacy &amp; Ad Disclosure</a>.
-        </p>
-        <div class="cookie-actions">
-          <button (click)="accept()" class="cookie-btn cookie-btn-accept" aria-label="Accept cookies and continue">
-            Got it
-          </button>
+    selector: 'app-cookie-consent',
+    template: `
+    @if (showBanner) {
+      <div class="cookie-banner" role="dialog" aria-live="polite" aria-label="Cookie and ad preferences">
+        <div class="cookie-content">
+          <p class="cookie-text">
+            We use cookies and Google AdSense to serve contextual ads and improve site experience.
+            Learn more in our <a routerLink="/privacy" class="cookie-link">Privacy &amp; Ad Disclosure</a>.
+          </p>
+          <div class="cookie-actions">
+            <button (click)="accept()" class="cookie-btn cookie-btn-accept" aria-label="Accept cookies and continue">
+              Got it
+            </button>
+          </div>
         </div>
       </div>
-    </div>
-  `,
-  styles: [`
+    }
+    `,
+    styles: [`
     .cookie-banner {
       position: fixed;
       bottom: 1.25rem;
@@ -97,7 +99,8 @@ import { Component, OnInit } from '@angular/core';
         max-width: none;
       }
     }
-  `]
+  `],
+    standalone: false
 })
 export class CookieConsentComponent implements OnInit {
   showBanner: boolean = false;

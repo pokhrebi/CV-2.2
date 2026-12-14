@@ -3,8 +3,9 @@ import { AuthService } from '../services/auth.service';
 import { FirebaseService } from '../services/firebase.service';
 
 @Component({
-  selector: 'app-footer',
-  templateUrl: './footer.component.html'
+    selector: 'app-footer',
+    templateUrl: './footer.component.html',
+    standalone: false
 })
 export class FooterComponent {
   currentYear: number = new Date().getFullYear();

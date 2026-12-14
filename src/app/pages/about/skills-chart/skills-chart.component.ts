@@ -19,8 +19,8 @@ export interface SkillItem {
 }
 
 @Component({
-  selector: 'app-skills-chart',
-  template: `
+    selector: 'app-skills-chart',
+    template: `
     <div class="skills-chart-container reveal">
       <div class="chart-header">
         <div>
@@ -28,7 +28,7 @@ export interface SkillItem {
           <h2 class="chart-heading">Full-stack Proficiency &amp; Depth</h2>
           <p class="chart-sub">Interactive D3 visualization across core engineering disciplines.</p>
         </div>
-
+    
         <!-- Controls: View Mode & Category Filters -->
         <div class="chart-controls">
           <div class="view-toggle" role="group" aria-label="Visualization Mode">
@@ -60,46 +60,48 @@ export interface SkillItem {
               <span>Bar View</span>
             </button>
           </div>
-
+    
           <div class="category-filters">
-            <button
-              type="button"
-              *ngFor="let cat of categories"
-              class="filter-chip"
-              [class.active]="selectedCategory === cat"
-              (click)="setCategory(cat)">
-              {{ cat }}
-            </button>
+            @for (cat of categories; track cat) {
+              <button
+                type="button"
+                class="filter-chip"
+                [class.active]="selectedCategory === cat"
+                (click)="setCategory(cat)">
+                {{ cat }}
+              </button>
+            }
           </div>
         </div>
       </div>
-
+    
       <!-- Main Chart Stage -->
       <div class="chart-stage-wrap">
         <div class="svg-wrapper" #chartContainer></div>
-
+    
         <!-- Detail Inspector Pill -->
         <div class="detail-card" [class.active]="hoveredSkill !== null">
-          <div *ngIf="hoveredSkill; else promptTpl" class="detail-content">
-            <div class="detail-top">
-              <span class="detail-badge">{{ hoveredSkill.category }}</span>
-              <span class="detail-score">{{ hoveredSkill.score }}% Proficiency</span>
-              <span class="detail-years">{{ hoveredSkill.years }}</span>
+          @if (hoveredSkill) {
+            <div class="detail-content">
+              <div class="detail-top">
+                <span class="detail-badge">{{ hoveredSkill.category }}</span>
+                <span class="detail-score">{{ hoveredSkill.score }}% Proficiency</span>
+                <span class="detail-years">{{ hoveredSkill.years }}</span>
+              </div>
+              <h4 class="detail-title">{{ hoveredSkill.name }}</h4>
+              <p class="detail-desc">{{ hoveredSkill.highlight }}</p>
             </div>
-            <h4 class="detail-title">{{ hoveredSkill.name }}</h4>
-            <p class="detail-desc">{{ hoveredSkill.highlight }}</p>
-          </div>
-          <ng-template #promptTpl>
+          } @else {
             <div class="detail-prompt">
               <span class="prompt-icon">✦</span>
               <span>Hover or click any node to inspect proficiency, years of experience, and production application context.</span>
             </div>
-          </ng-template>
+          }
         </div>
       </div>
     </div>
-  `,
-  styles: [`
+    `,
+    styles: [`
     .skills-chart-container {
       margin-top: 4rem;
       padding: 2.5rem;
@@ -476,7 +478,8 @@ export interface SkillItem {
       }
     }
   `],
-  changeDetection: ChangeDetectionStrategy.OnPush
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    standalone: false
 })
 export class SkillsChartComponent implements AfterViewInit, OnDestroy {
   @ViewChild('chartContainer') chartContainer!: ElementRef<HTMLDivElement>;

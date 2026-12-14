@@ -7,8 +7,9 @@ import { BlogPost } from '../../../core/models/blog.model';
 export type BlogFilterTab = 'all' | 'top-ranked' | 'most-discussed' | 'public' | 'scheduled' | 'private';
 
 @Component({
-  selector: 'app-blog-list',
-  templateUrl: './blog-list.component.html'
+    selector: 'app-blog-list',
+    templateUrl: './blog-list.component.html',
+    standalone: false
 })
 export class BlogListComponent implements OnInit {
   posts: BlogPost[] = [];

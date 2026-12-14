@@ -5,8 +5,9 @@ import { FirebaseService } from '../../../core/services/firebase.service';
 import { AuthService } from '../../../core/services/auth.service';
 
 @Component({
-  selector: 'app-blog-admin',
-  templateUrl: './blog-admin.component.html'
+    selector: 'app-blog-admin',
+    templateUrl: './blog-admin.component.html',
+    standalone: false
 })
 export class BlogAdminComponent implements OnInit, OnDestroy {
   // Navigation Tabs: Articles vs Author Approvals

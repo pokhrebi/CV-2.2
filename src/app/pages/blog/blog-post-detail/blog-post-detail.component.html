@@ -12,7 +12,7 @@
 
       <div class="detail-header-actions">
         <!-- Author Actions -->
-        <ng-container *ngIf="isAuthor()">
+        @if (isAuthor()) {
           <button class="btn btn-secondary btn-sm" (click)="showEditorModal = true">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
@@ -26,7 +26,7 @@
               <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
             </svg>
           </button>
-        </ng-container>
+        }
 
         <!-- Share Button -->
         <button class="icon-btn share-btn" (click)="shareArticle()" title="Share Article Link">
@@ -42,461 +42,484 @@
     </div>
 
     <!-- Loading State -->
-    <div *ngIf="isLoading" class="detail-loading-state">
-      <div class="loading-spinner"></div>
-      <p>Loading article from Firestore...</p>
-    </div>
+    @if (isLoading) {
+      <div class="detail-loading-state">
+        <div class="loading-spinner"></div>
+        <p>Loading article from Firestore...</p>
+      </div>
+    }
 
     <!-- Error State -->
-    <div *ngIf="!isLoading && errorMsg" class="detail-error-box" role="alert">
-      <h2>Article Unavailable</h2>
-      <p>{{ errorMsg }}</p>
-      <a routerLink="/blog" class="btn btn-primary">Return to Blog</a>
-    </div>
+    @if (!isLoading && errorMsg) {
+      <div class="detail-error-box" role="alert">
+        <h2>Article Unavailable</h2>
+        <p>{{ errorMsg }}</p>
+        <a routerLink="/blog" class="btn btn-primary">Return to Blog</a>
+      </div>
+    }
 
     <!-- Article Content -->
-    <article *ngIf="!isLoading && post" class="post-article">
-      <!-- Metadata Row -->
-      <header class="post-header">
-        <div class="post-meta-badges">
-          <span
-            class="badge status-pill"
-            [class.badge-public]="post.status === 'public' && !isScheduledFuture()"
-            [class.badge-private]="post.status === 'private'"
-            [class.badge-scheduled]="isScheduledFuture()">
-            <span class="dot"></span>
-            {{ isScheduledFuture() ? 'Scheduled' : (post.status | uppercase) }}
-          </span>
-
-          <span class="badge tenant-badge">
-            Tenant: #{{ post.tenantId || 'default' }}
-          </span>
-
-          <span class="read-time-badge">
-            {{ calculateReadTime(post.content) }} min read
-          </span>
-        </div>
-
-        <h1 class="post-title">{{ post.title }}</h1>
-
-        <p *ngIf="post.description" class="post-lead">
-          {{ post.description }}
-        </p>
-
-        <!-- Author Byline -->
-        <div class="post-byline">
-          <div class="byline-avatar">
-            {{ (post.authorName || 'B')[0] | uppercase }}
-          </div>
-          <div class="byline-meta">
-            <span class="byline-author">{{ post.authorName || 'Staff Engineer' }}</span>
-            <span class="byline-date">
-              Published on {{ post.createdAt | date:'longDate' }}
-              <ng-container *ngIf="post.updatedAt && post.updatedAt !== post.createdAt">
-                &bull; Updated {{ post.updatedAt | date:'mediumDate' }}
-              </ng-container>
+    @if (!isLoading && post) {
+      <article class="post-article">
+        <!-- Metadata Row -->
+        <header class="post-header">
+          <div class="post-meta-badges">
+            <span
+              class="badge status-pill"
+              [class.badge-public]="post.status === 'public' && !isScheduledFuture()"
+              [class.badge-private]="post.status === 'private'"
+              [class.badge-scheduled]="isScheduledFuture()">
+              <span class="dot"></span>
+              {{ isScheduledFuture() ? 'Scheduled' : (post.status | uppercase) }}
+            </span>
+            <span class="badge tenant-badge">
+              Tenant: #{{ post.tenantId || 'default' }}
+            </span>
+            <span class="read-time-badge">
+              {{ calculateReadTime(post.content) }} min read
             </span>
           </div>
-
-          <div *ngIf="post.scheduledAt && isScheduledFuture()" class="scheduled-banner-pill">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <circle cx="12" cy="12" r="10"/>
-              <polyline points="12 6 12 12 16 14"/>
-            </svg>
-            <span>Goes live {{ post.scheduledAt | date:'medium' }}</span>
-          </div>
-
-          <!-- Article Header Ranking Widget (Signed-In Only Voting) -->
-          <div class="article-header-ranking" [title]="firebaseService.currentUser ? 'Upvote or Downvote to rank this article' : 'Sign in to vote'">
-            <button
-              type="button"
-              class="vote-btn vote-up-btn"
-              [class.active]="userVote === 1"
-              [disabled]="isVoting"
-              (click)="onVote('up')"
-              aria-label="Upvote article">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-                <polyline points="18 15 12 9 6 15"/>
-              </svg>
-            </button>
-
-            <span class="ranking-score-value" [class.score-positive]="voteScore > 0" [class.score-negative]="voteScore < 0">
-              {{ voteScore > 0 ? '+' + voteScore : voteScore }}
-            </span>
-
-            <button
-              type="button"
-              class="vote-btn vote-down-btn"
-              [class.active]="userVote === -1"
-              [disabled]="isVoting"
-              (click)="onVote('down')"
-              aria-label="Downvote article">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-                <polyline points="6 9 12 15 18 9"/>
-              </svg>
-            </button>
-
-            <span class="ranking-tag-text">
-              Rank Score
-            </span>
-          </div>
-        </div>
-      </header>
-
-      <!-- Featured Image Banner (1 image) -->
-      <div *ngIf="post.imageUrl" class="post-hero-image-wrap">
-        <img
-          [src]="post.imageUrl"
-          [alt]="post.title"
-          class="post-hero-image"
-          referrerpolicy="no-referrer"
-        />
-      </div>
-
-      <!-- Main Post Body Content with Dynamic In-Article Ad Placements -->
-      <div class="post-body">
-        <ng-container *ngFor="let seg of contentSegments">
-          <!-- Heading 2 -->
-          <h2 *ngIf="seg.type === 'h2'" class="article-h2">
-            {{ seg.text }}
-          </h2>
-
-          <!-- Heading 3 -->
-          <h3 *ngIf="seg.type === 'h3'" class="article-h3">
-            {{ seg.text }}
-          </h3>
-
-          <!-- Blockquote -->
-          <blockquote *ngIf="seg.type === 'quote'" class="article-quote">
-            <p>{{ seg.text }}</p>
-          </blockquote>
-
-          <!-- Code Block with Syntax Styling -->
-          <div *ngIf="seg.type === 'code'" class="article-code-block">
-            <div class="article-code-header">
-              <span>{{ seg.codeLang || 'code' }}</span>
+          <h1 class="post-title">{{ post.title }}</h1>
+          @if (post.description) {
+            <p class="post-lead">
+              {{ post.description }}
+            </p>
+          }
+          <!-- Author Byline -->
+          <div class="post-byline">
+            <div class="byline-avatar">
+              {{ (post.authorName || 'B')[0] | uppercase }}
             </div>
-            <pre class="article-code-pre"><code>{{ seg.text }}</code></pre>
+            <div class="byline-meta">
+              <span class="byline-author">{{ post.authorName || 'Staff Engineer' }}</span>
+              <span class="byline-date">
+                Published on {{ post.createdAt | date:'longDate' }}
+                @if (post.updatedAt && post.updatedAt !== post.createdAt) {
+                  &bull; Updated {{ post.updatedAt | date:'mediumDate' }}
+                }
+              </span>
+            </div>
+            @if (post.scheduledAt && isScheduledFuture()) {
+              <div class="scheduled-banner-pill">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="12" cy="12" r="10"/>
+                  <polyline points="12 6 12 12 16 14"/>
+                </svg>
+                <span>Goes live {{ post.scheduledAt | date:'medium' }}</span>
+              </div>
+            }
+            <!-- Article Header Ranking Widget (Signed-In Only Voting) -->
+            <div class="article-header-ranking" [title]="firebaseService.currentUser ? 'Upvote or Downvote to rank this article' : 'Sign in to vote'">
+              <button
+                type="button"
+                class="vote-btn vote-up-btn"
+                [class.active]="userVote === 1"
+                [disabled]="isVoting"
+                (click)="onVote('up')"
+                aria-label="Upvote article">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                  <polyline points="18 15 12 9 6 15"/>
+                </svg>
+              </button>
+              <span class="ranking-score-value" [class.score-positive]="voteScore > 0" [class.score-negative]="voteScore < 0">
+                {{ voteScore > 0 ? '+' + voteScore : voteScore }}
+              </span>
+              <button
+                type="button"
+                class="vote-btn vote-down-btn"
+                [class.active]="userVote === -1"
+                [disabled]="isVoting"
+                (click)="onVote('down')"
+                aria-label="Downvote article">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                  <polyline points="6 9 12 15 18 9"/>
+                </svg>
+              </button>
+              <span class="ranking-tag-text">
+                Rank Score
+              </span>
+            </div>
           </div>
-
-          <!-- Dynamic In-Article Google AdSense Placement -->
-          <div *ngIf="seg.type === 'ad'" class="in-article-ad-container">
+        </header>
+        <!-- Featured Image Banner (1 image) -->
+        @if (post.imageUrl) {
+          <div class="post-hero-image-wrap">
+            <img
+              [src]="post.imageUrl"
+              [alt]="post.title"
+              class="post-hero-image"
+              referrerpolicy="no-referrer"
+              />
+          </div>
+        }
+        <!-- Main Post Body Content with Dynamic In-Article Ad Placements -->
+        <div class="post-body">
+          @for (seg of contentSegments; track seg) {
+            <!-- Heading 2 -->
+            @if (seg.type === 'h2') {
+              <h2 class="article-h2">
+                {{ seg.text }}
+              </h2>
+            }
+            <!-- Heading 3 -->
+            @if (seg.type === 'h3') {
+              <h3 class="article-h3">
+                {{ seg.text }}
+              </h3>
+            }
+            <!-- Blockquote -->
+            @if (seg.type === 'quote') {
+              <blockquote class="article-quote">
+                <p>{{ seg.text }}</p>
+              </blockquote>
+            }
+            <!-- Code Block with Syntax Styling -->
+            @if (seg.type === 'code') {
+              <div class="article-code-block">
+                <div class="article-code-header">
+                  <span>{{ seg.codeLang || 'code' }}</span>
+                </div>
+                <pre class="article-code-pre"><code>{{ seg.text }}</code></pre>
+              </div>
+            }
+            <!-- Dynamic In-Article Google AdSense Placement -->
+            @if (seg.type === 'ad') {
+              <div class="in-article-ad-container">
+                <app-ad-banner
+                  layout="in-article"
+                  format="fluid"
+                  [slot]="seg.adSlot || ''"
+                  minHeight="90px"
+                  label="Advertisement · In-Article">
+                </app-ad-banner>
+              </div>
+            }
+            <!-- Standard Paragraph -->
+            @if (seg.type === 'paragraph') {
+              <p class="article-p">
+                {{ seg.text }}
+              </p>
+            }
+          }
+        </div>
+        <!-- Sources & References Section -->
+        @if (post.sourceLinks && post.sourceLinks.length > 0) {
+          <section class="post-sources-section">
+            <h3 class="section-title">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
+                <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+              </svg>
+              <span>Sources &amp; Reference Materials</span>
+            </h3>
+            <ul class="sources-list">
+              @for (source of post.sourceLinks; track source) {
+                <li class="source-item">
+                  <a [href]="source.url" target="_blank" rel="noopener noreferrer" class="source-link">
+                    <span class="source-title">{{ source.title }}</span>
+                    <span class="source-domain">({{ getDomain(source.url) }})</span>
+                    <svg class="external-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
+                      <polyline points="15 3 21 3 21 9"/>
+                      <line x1="10" y1="14" x2="21" y2="3"/>
+                    </svg>
+                  </a>
+                </li>
+              }
+            </ul>
+          </section>
+        }
+        <!-- Social & Discussion Links Section -->
+        @if (post.socialLinks && post.socialLinks.length > 0) {
+          <section class="post-socials-section">
+            <h3 class="section-title">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="18" cy="5" r="3"/>
+                <circle cx="6" cy="12" r="3"/>
+                <circle cx="18" cy="19" r="3"/>
+                <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/>
+                <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>
+              </svg>
+              <span>Social &amp; Technical Discussion</span>
+            </h3>
+            <div class="social-links-grid">
+              @for (social of post.socialLinks; track social) {
+                <a
+                  [href]="social.url"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="social-link-card">
+                  <span class="social-platform">{{ social.platform }}</span>
+                  <span class="social-cta">Join Discussion &rarr;</span>
+                </a>
+              }
+            </div>
+          </section>
+        }
+        <!-- Editorial Bottom Ad Placement (Display responsive unit) -->
+        @if (post.showAds !== false) {
+          <div style="margin: 2.75rem 0;">
             <app-ad-banner
-              layout="in-article"
-              format="fluid"
-              [slot]="seg.adSlot || ''"
-              minHeight="90px"
-              label="Advertisement · In-Article">
+              format="auto"
+              [slot]="post.bottomAdSlotId || ''"
+              minHeight="120px"
+              label="Advertisement · Sponsored Content">
             </app-ad-banner>
           </div>
-
-          <!-- Standard Paragraph -->
-          <p *ngIf="seg.type === 'paragraph'" class="article-p">
-            {{ seg.text }}
-          </p>
-        </ng-container>
-      </div>
-
-      <!-- Sources & References Section -->
-      <section *ngIf="post.sourceLinks && post.sourceLinks.length > 0" class="post-sources-section">
-        <h3 class="section-title">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
-            <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
-          </svg>
-          <span>Sources &amp; Reference Materials</span>
-        </h3>
-        <ul class="sources-list">
-          <li *ngFor="let source of post.sourceLinks" class="source-item">
-            <a [href]="source.url" target="_blank" rel="noopener noreferrer" class="source-link">
-              <span class="source-title">{{ source.title }}</span>
-              <span class="source-domain">({{ getDomain(source.url) }})</span>
-              <svg class="external-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
-                <polyline points="15 3 21 3 21 9"/>
-                <line x1="10" y1="14" x2="21" y2="3"/>
-              </svg>
-            </a>
-          </li>
-        </ul>
-      </section>
-
-      <!-- Social & Discussion Links Section -->
-      <section *ngIf="post.socialLinks && post.socialLinks.length > 0" class="post-socials-section">
-        <h3 class="section-title">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <circle cx="18" cy="5" r="3"/>
-            <circle cx="6" cy="12" r="3"/>
-            <circle cx="18" cy="19" r="3"/>
-            <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/>
-            <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>
-          </svg>
-          <span>Social &amp; Technical Discussion</span>
-        </h3>
-        <div class="social-links-grid">
-          <a
-            *ngFor="let social of post.socialLinks"
-            [href]="social.url"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="social-link-card">
-            <span class="social-platform">{{ social.platform }}</span>
-            <span class="social-cta">Join Discussion &rarr;</span>
-          </a>
-        </div>
-      </section>
-
-      <!-- Editorial Bottom Ad Placement (Display responsive unit) -->
-      <div *ngIf="post.showAds !== false" style="margin: 2.75rem 0;">
-        <app-ad-banner
-          format="auto"
-          [slot]="post.bottomAdSlotId || ''"
-          minHeight="120px"
-          label="Advertisement · Sponsored Content">
-        </app-ad-banner>
-      </div>
-
-      <!-- Dedicated Article Ranking & Feedback Bar -->
-      <section class="article-ranking-box">
-        <div class="ranking-box-left">
-          <div class="ranking-vote-controls">
-            <button
-              type="button"
-              class="vote-pill-btn vote-up-pill"
-              [class.active]="userVote === 1"
-              [disabled]="isVoting"
-              (click)="onVote('up')"
-              title="Upvote this dispatch">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-                <polyline points="18 15 12 9 6 15"/>
-              </svg>
-              <span>Upvote</span>
-            </button>
-
-            <span class="ranking-pill-score" [class.score-positive]="voteScore > 0" [class.score-negative]="voteScore < 0">
-              {{ voteScore > 0 ? '+' + voteScore : voteScore }}
-            </span>
-
-            <button
-              type="button"
-              class="vote-pill-btn vote-down-pill"
-              [class.active]="userVote === -1"
-              [disabled]="isVoting"
-              (click)="onVote('down')"
-              title="Downvote this dispatch">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-                <polyline points="6 9 12 15 18 9"/>
-              </svg>
-              <span>Downvote</span>
-            </button>
-          </div>
-
-          <div class="ranking-info-text">
-            <h4>Article Community Ranking</h4>
-            <p>
-              Rank Score: <strong>{{ voteScore }}</strong> ({{ upvotesCount }} up &bull; {{ downvotesCount }} down)
-              <span *ngIf="!(firebaseService.currentUser$ | async)" class="ranking-guest-notice">
-                &bull; Sign in required to cast your vote
+        }
+        <!-- Dedicated Article Ranking & Feedback Bar -->
+        <section class="article-ranking-box">
+          <div class="ranking-box-left">
+            <div class="ranking-vote-controls">
+              <button
+                type="button"
+                class="vote-pill-btn vote-up-pill"
+                [class.active]="userVote === 1"
+                [disabled]="isVoting"
+                (click)="onVote('up')"
+                title="Upvote this dispatch">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                  <polyline points="18 15 12 9 6 15"/>
+                </svg>
+                <span>Upvote</span>
+              </button>
+              <span class="ranking-pill-score" [class.score-positive]="voteScore > 0" [class.score-negative]="voteScore < 0">
+                {{ voteScore > 0 ? '+' + voteScore : voteScore }}
               </span>
-            </p>
-          </div>
-        </div>
-
-        <div *ngIf="!(firebaseService.currentUser$ | async)" class="ranking-box-right">
-          <button type="button" class="btn btn-secondary btn-sm" (click)="authService.openAuthModal()">
-            Sign in to Vote
-          </button>
-        </div>
-      </section>
-
-      <!-- Bottom Author Card -->
-      <div class="author-bio-card">
-        <div class="author-bio-avatar">
-          {{ (post.authorName || 'B')[0] | uppercase }}
-        </div>
-        <div class="author-bio-text">
-          <h4>Written by {{ post.authorName || 'Staff Software Engineer' }}</h4>
-          <p>
-            Distributed systems architect specializing in high-throughput SaaS, multi-tenant cloud telemetry, and responsive mobile engineering.
-          </p>
-          <div class="author-bio-links">
-            <a routerLink="/about">About Bhakti</a>
-            <span>&bull;</span>
-            <a routerLink="/projects">View Projects</a>
-            <span>&bull;</span>
-            <a routerLink="/contact">Get in Touch</a>
-          </div>
-        </div>
-      </div>
-
-      <!-- ============================================== -->
-      <!-- Article Comments Section (Signed-In Only)      -->
-      <!-- ============================================== -->
-      <section class="comments-section" id="comments">
-        <div class="comments-header">
-          <div class="comments-header-title">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
-            </svg>
-            <h3>Reader Discussion &amp; Thoughts</h3>
-            <span class="comments-count-badge">{{ comments.length }}</span>
-          </div>
-          <p class="comments-subtitle">
-            Verified technical feedback and insights. Only signed-in members can submit comments and rank dispatches.
-          </p>
-        </div>
-
-        <!-- Auth Gating Banner: Displayed when User is NOT Signed In -->
-        <div *ngIf="!(firebaseService.currentUser$ | async)" class="comments-guest-cta-card">
-          <div class="cta-guest-icon">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
-              <circle cx="12" cy="7" r="4"/>
-            </svg>
-          </div>
-          <div class="cta-guest-content">
-            <h4>Sign in to join the conversation</h4>
-            <p>
-              To maintain high-quality architectural discussion and protect from spam, comments and article ranking are exclusive to signed-in readers.
-            </p>
-          </div>
-          <div class="cta-guest-action">
-            <button
-              type="button"
-              class="btn btn-primary btn-signin-cta"
-              (click)="authService.openAuthModal()">
-              <svg width="16" height="16" viewBox="0 0 24 24">
-                <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
-                <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
-                <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"/>
-                <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"/>
-              </svg>
-              <span>Sign in with Google</span>
-            </button>
-          </div>
-        </div>
-
-        <!-- Comment Composer: Displayed ONLY when User is Signed In -->
-        <div *ngIf="firebaseService.currentUser$ | async as user" class="comment-composer-box">
-          <div class="composer-header">
-            <div class="composer-user-avatar">
-              <img *ngIf="user.photoURL; else initialAvatar" [src]="user.photoURL" [alt]="user.displayName || 'User'" referrerpolicy="no-referrer"/>
-              <ng-template #initialAvatar>
-                <span>{{ ((user.displayName || user.email || 'U')[0]) | uppercase }}</span>
-              </ng-template>
+              <button
+                type="button"
+                class="vote-pill-btn vote-down-pill"
+                [class.active]="userVote === -1"
+                [disabled]="isVoting"
+                (click)="onVote('down')"
+                title="Downvote this dispatch">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                  <polyline points="6 9 12 15 18 9"/>
+                </svg>
+                <span>Downvote</span>
+              </button>
             </div>
-            <div class="composer-user-info">
-              <span class="composer-author-name">{{ user.displayName || user.email }}</span>
-              <span class="composer-badge">Authenticated Reader</span>
+            <div class="ranking-info-text">
+              <h4>Article Community Ranking</h4>
+              <p>
+                Rank Score: <strong>{{ voteScore }}</strong> ({{ upvotesCount }} up &bull; {{ downvotesCount }} down)
+                @if (!(firebaseService.currentUser$ | async)) {
+                  <span class="ranking-guest-notice">
+                    &bull; Sign in required to cast your vote
+                  </span>
+                }
+              </p>
             </div>
           </div>
-
-          <form (ngSubmit)="submitComment()" class="composer-form">
-            <textarea
-              class="comment-textarea"
-              placeholder="What are your thoughts or questions on this architecture?"
-              rows="3"
-              maxlength="2000"
-              [(ngModel)]="newCommentText"
-              name="commentText"
-              [disabled]="isSubmittingComment"
-              aria-label="Add your comment"></textarea>
-
-            <div class="composer-actions-bar">
-              <span class="char-counter" [class.near-limit]="newCommentText.length > 1800">
-                {{ newCommentText.length }}/2000
-              </span>
-
-              <div class="composer-btns">
+          @if (!(firebaseService.currentUser$ | async)) {
+            <div class="ranking-box-right">
+              <button type="button" class="btn btn-secondary btn-sm" (click)="authService.openAuthModal()">
+                Sign in to Vote
+              </button>
+            </div>
+          }
+        </section>
+        <!-- Bottom Author Card -->
+        <div class="author-bio-card">
+          <div class="author-bio-avatar">
+            {{ (post.authorName || 'B')[0] | uppercase }}
+          </div>
+          <div class="author-bio-text">
+            <h4>Written by {{ post.authorName || 'Staff Software Engineer' }}</h4>
+            <p>
+              Distributed systems architect specializing in high-throughput SaaS, multi-tenant cloud telemetry, and responsive mobile engineering.
+            </p>
+            <div class="author-bio-links">
+              <a routerLink="/about">About Bhakti</a>
+              <span>&bull;</span>
+              <a routerLink="/projects">View Projects</a>
+              <span>&bull;</span>
+              <a routerLink="/contact">Get in Touch</a>
+            </div>
+          </div>
+        </div>
+        <!-- ============================================== -->
+        <!-- Article Comments Section (Signed-In Only)      -->
+        <!-- ============================================== -->
+        <section class="comments-section" id="comments">
+          <div class="comments-header">
+            <div class="comments-header-title">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+              </svg>
+              <h3>Reader Discussion &amp; Thoughts</h3>
+              <span class="comments-count-badge">{{ comments.length }}</span>
+            </div>
+            <p class="comments-subtitle">
+              Verified technical feedback and insights. Only signed-in members can submit comments and rank dispatches.
+            </p>
+          </div>
+          <!-- Auth Gating Banner: Displayed when User is NOT Signed In -->
+          @if (!(firebaseService.currentUser$ | async)) {
+            <div class="comments-guest-cta-card">
+              <div class="cta-guest-icon">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                  <circle cx="12" cy="7" r="4"/>
+                </svg>
+              </div>
+              <div class="cta-guest-content">
+                <h4>Sign in to join the conversation</h4>
+                <p>
+                  To maintain high-quality architectural discussion and protect from spam, comments and article ranking are exclusive to signed-in readers.
+                </p>
+              </div>
+              <div class="cta-guest-action">
                 <button
-                  type="submit"
-                  class="btn btn-primary btn-sm post-comment-btn"
-                  [disabled]="isSubmittingComment || !newCommentText.trim()">
-                  <svg *ngIf="!isSubmittingComment" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <line x1="22" y1="2" x2="11" y2="13"/>
-                    <polygon points="22 2 15 22 11 13 2 9 22 2"/>
+                  type="button"
+                  class="btn btn-primary btn-signin-cta"
+                  (click)="authService.openAuthModal()">
+                  <svg width="16" height="16" viewBox="0 0 24 24">
+                    <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+                    <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+                    <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"/>
+                    <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"/>
                   </svg>
-                  <span *ngIf="isSubmittingComment" class="spinner-small"></span>
-                  <span>{{ isSubmittingComment ? 'Posting...' : 'Post Thought' }}</span>
+                  <span>Sign in with Google</span>
                 </button>
               </div>
             </div>
-
-            <p *ngIf="commentError" class="composer-error-text" role="alert">
-              {{ commentError }}
-            </p>
-          </form>
-        </div>
-
-        <!-- Comments List -->
-        <div class="comments-list-wrap">
-          <div *ngIf="isLoadingComments" class="comments-loading">
-            <div class="loading-spinner"></div>
-            <span>Loading reader comments...</span>
-          </div>
-
-          <div *ngIf="!isLoadingComments && comments.length === 0" class="no-comments-yet">
-            <p>No thoughts shared yet. Be the first to start the discussion!</p>
-          </div>
-
-          <div *ngIf="!isLoadingComments && comments.length > 0" class="comments-items">
-            <article *ngFor="let comment of comments" class="comment-item-card">
-              <div class="comment-card-header">
-                <div class="comment-avatar">
-                  <img *ngIf="comment.authorPhotoUrl; else authorInitial" [src]="comment.authorPhotoUrl" [alt]="comment.authorName" referrerpolicy="no-referrer"/>
-                  <ng-template #authorInitial>
-                    <span>{{ (comment.authorName[0] || 'U') | uppercase }}</span>
-                  </ng-template>
+          }
+          <!-- Comment Composer: Displayed ONLY when User is Signed In -->
+          @if (firebaseService.currentUser$ | async; as user) {
+            <div class="comment-composer-box">
+              <div class="composer-header">
+                <div class="composer-user-avatar">
+                  @if (user.photoURL) {
+                    <img [src]="user.photoURL" [alt]="user.displayName || 'User'" referrerpolicy="no-referrer"/>
+                  } @else {
+                    <span>{{ ((user.displayName || user.email || 'U')[0]) | uppercase }}</span>
+                  }
                 </div>
-                <div class="comment-author-meta">
-                  <span class="comment-author-name">{{ comment.authorName }}</span>
-                  <span class="comment-timestamp">{{ comment.createdAt | date:'mediumDate' }} at {{ comment.createdAt | date:'shortTime' }}</span>
+                <div class="composer-user-info">
+                  <span class="composer-author-name">{{ user.displayName || user.email }}</span>
+                  <span class="composer-badge">Authenticated Reader</span>
                 </div>
-
-                <!-- Delete Comment Option (Author or Admin) -->
-                <button
-                  *ngIf="canDeleteComment(comment)"
-                  class="delete-comment-btn"
-                  (click)="deleteComment(comment.id)"
-                  title="Delete this comment">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <polyline points="3 6 5 6 21 6"/>
-                    <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
-                  </svg>
-                </button>
               </div>
-
-              <div class="comment-card-body">
-                <p>{{ comment.content }}</p>
+              <form (ngSubmit)="submitComment()" class="composer-form">
+                <textarea
+                  class="comment-textarea"
+                  placeholder="What are your thoughts or questions on this architecture?"
+                  rows="3"
+                  maxlength="2000"
+                  [(ngModel)]="newCommentText"
+                  name="commentText"
+                  [disabled]="isSubmittingComment"
+                aria-label="Add your comment"></textarea>
+                <div class="composer-actions-bar">
+                  <span class="char-counter" [class.near-limit]="newCommentText.length > 1800">
+                    {{ newCommentText.length }}/2000
+                  </span>
+                  <div class="composer-btns">
+                    <button
+                      type="submit"
+                      class="btn btn-primary btn-sm post-comment-btn"
+                      [disabled]="isSubmittingComment || !newCommentText.trim()">
+                      @if (!isSubmittingComment) {
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                          <line x1="22" y1="2" x2="11" y2="13"/>
+                          <polygon points="22 2 15 22 11 13 2 9 22 2"/>
+                        </svg>
+                      }
+                      @if (isSubmittingComment) {
+                        <span class="spinner-small"></span>
+                      }
+                      <span>{{ isSubmittingComment ? 'Posting...' : 'Post Thought' }}</span>
+                    </button>
+                  </div>
+                </div>
+                @if (commentError) {
+                  <p class="composer-error-text" role="alert">
+                    {{ commentError }}
+                  </p>
+                }
+              </form>
+            </div>
+          }
+          <!-- Comments List -->
+          <div class="comments-list-wrap">
+            @if (isLoadingComments) {
+              <div class="comments-loading">
+                <div class="loading-spinner"></div>
+                <span>Loading reader comments...</span>
               </div>
-            </article>
+            }
+            @if (!isLoadingComments && comments.length === 0) {
+              <div class="no-comments-yet">
+                <p>No thoughts shared yet. Be the first to start the discussion!</p>
+              </div>
+            }
+            @if (!isLoadingComments && comments.length > 0) {
+              <div class="comments-items">
+                @for (comment of comments; track comment) {
+                  <article class="comment-item-card">
+                    <div class="comment-card-header">
+                      <div class="comment-avatar">
+                        @if (comment.authorPhotoUrl) {
+                          <img [src]="comment.authorPhotoUrl" [alt]="comment.authorName" referrerpolicy="no-referrer"/>
+                        } @else {
+                          <span>{{ (comment.authorName[0] || 'U') | uppercase }}</span>
+                        }
+                      </div>
+                      <div class="comment-author-meta">
+                        <span class="comment-author-name">{{ comment.authorName }}</span>
+                        <span class="comment-timestamp">{{ comment.createdAt | date:'mediumDate' }} at {{ comment.createdAt | date:'shortTime' }}</span>
+                      </div>
+                      <!-- Delete Comment Option (Author or Admin) -->
+                      @if (canDeleteComment(comment)) {
+                        <button
+                          class="delete-comment-btn"
+                          (click)="deleteComment(comment.id)"
+                          title="Delete this comment">
+                          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polyline points="3 6 5 6 21 6"/>
+                            <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+                          </svg>
+                        </button>
+                      }
+                    </div>
+                    <div class="comment-card-body">
+                      <p>{{ comment.content }}</p>
+                    </div>
+                  </article>
+                }
+              </div>
+            }
           </div>
-        </div>
-      </section>
-    </article>
+        </section>
+      </article>
+    }
   </div>
 
   <!-- Delete Confirmation Modal -->
-  <div *ngIf="showDeleteModal" class="confirm-modal-backdrop">
-    <div class="confirm-modal-dialog">
-      <h3>Delete Article?</h3>
-      <p>
-        Are you sure you want to permanently delete this article? This action cannot be undone.
-      </p>
-      <div class="confirm-actions">
-        <button class="btn btn-secondary" (click)="showDeleteModal = false" [disabled]="isDeleting">Cancel</button>
-        <button class="btn btn-danger" (click)="confirmDelete()" [disabled]="isDeleting">
-          {{ isDeleting ? 'Deleting...' : 'Delete Article' }}
-        </button>
+  @if (showDeleteModal) {
+    <div class="confirm-modal-backdrop">
+      <div class="confirm-modal-dialog">
+        <h3>Delete Article?</h3>
+        <p>
+          Are you sure you want to permanently delete this article? This action cannot be undone.
+        </p>
+        <div class="confirm-actions">
+          <button class="btn btn-secondary" (click)="showDeleteModal = false" [disabled]="isDeleting">Cancel</button>
+          <button class="btn btn-danger" (click)="confirmDelete()" [disabled]="isDeleting">
+            {{ isDeleting ? 'Deleting...' : 'Delete Article' }}
+          </button>
+        </div>
       </div>
     </div>
-  </div>
+  }
 
   <!-- Editor Modal -->
-  <app-blog-editor
-    *ngIf="showEditorModal && post"
-    [postToEdit]="post"
-    (close)="showEditorModal = false"
-    (saved)="onPostUpdated($event)">
-  </app-blog-editor>
+  @if (showEditorModal && post) {
+    <app-blog-editor
+      [postToEdit]="post"
+      (close)="showEditorModal = false"
+      (saved)="onPostUpdated($event)">
+    </app-blog-editor>
+  }
 </div>

@@ -77,11 +77,12 @@ export interface ProjectDetailModal {
 }
 
 @Component({
-  selector: 'app-projects',
-  templateUrl: './projects.component.html',
-  host: {
-    '(window:keydown.escape)': 'onEscapePressed()'
-  }
+    selector: 'app-projects',
+    templateUrl: './projects.component.html',
+    host: {
+        '(window:keydown.escape)': 'onEscapePressed()'
+    },
+    standalone: false
 })
 export class ProjectsComponent implements OnInit {
   activeFilter: ProjectFilter = 'all';

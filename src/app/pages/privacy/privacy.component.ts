@@ -2,8 +2,9 @@ import { Component, OnInit } from '@angular/core';
 import { SeoService } from '../../core/seo.service';
 
 @Component({
-  selector: 'app-privacy',
-  templateUrl: './privacy.component.html'
+    selector: 'app-privacy',
+    templateUrl: './privacy.component.html',
+    standalone: false
 })
 export class PrivacyComponent implements OnInit {
 

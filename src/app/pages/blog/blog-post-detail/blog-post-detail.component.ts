@@ -17,8 +17,9 @@ export interface ContentSegment {
 }
 
 @Component({
-  selector: 'app-blog-post-detail',
-  templateUrl: './blog-post-detail.component.html'
+    selector: 'app-blog-post-detail',
+    templateUrl: './blog-post-detail.component.html',
+    standalone: false
 })
 export class BlogPostDetailComponent implements OnInit, OnDestroy {
   post: BlogPost | null = null;

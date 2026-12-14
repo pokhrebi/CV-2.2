@@ -3,8 +3,9 @@ import { BlogPost, SocialLink, SourceLink } from '../../../core/models/blog.mode
 import { FirebaseService } from '../../../core/services/firebase.service';
 
 @Component({
-  selector: 'app-blog-editor',
-  templateUrl: './blog-editor.component.html'
+    selector: 'app-blog-editor',
+    templateUrl: './blog-editor.component.html',
+    standalone: false
 })
 export class BlogEditorComponent implements OnInit {
   @Input() postToEdit: BlogPost | null = null;

@@ -2,8 +2,9 @@ import { Component, EventEmitter, Output } from '@angular/core';
 import { AuthService } from '../../../core/services/auth.service';
 
 @Component({
-  selector: 'app-auth-modal',
-  templateUrl: './auth-modal.component.html'
+    selector: 'app-auth-modal',
+    templateUrl: './auth-modal.component.html',
+    standalone: false
 })
 export class AuthModalComponent {
   @Output() close = new EventEmitter<void>();

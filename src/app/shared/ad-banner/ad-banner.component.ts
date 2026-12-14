@@ -2,33 +2,35 @@ import { Component, Input, AfterViewInit, ElementRef, ViewChild, ChangeDetection
 import { AdsenseService } from '../../core/adsense.service';
 
 @Component({
-  selector: 'app-ad-banner',
-  template: `
+    selector: 'app-ad-banner',
+    template: `
     <aside class="ad-unit-wrapper" [class.is-in-article]="layout === 'in-article'" [class.has-custom-class]="customClass" [ngClass]="customClass" [attr.aria-label]="label">
       <div class="ad-unit-header">
         <span class="ad-unit-label">
-          <svg *ngIf="layout === 'in-article'" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right: 4px; vertical-align: -1px; opacity: 0.7;">
-            <circle cx="12" cy="12" r="10"/>
-            <line x1="12" y1="16" x2="12" y2="12"/>
-            <line x1="12" y1="8" x2="12.01" y2="8"/>
-          </svg>
+          @if (layout === 'in-article') {
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right: 4px; vertical-align: -1px; opacity: 0.7;">
+              <circle cx="12" cy="12" r="10"/>
+              <line x1="12" y1="16" x2="12" y2="12"/>
+              <line x1="12" y1="8" x2="12.01" y2="8"/>
+            </svg>
+          }
           {{ label }}
         </span>
         <a routerLink="/privacy" class="ad-unit-info" title="Why this ad? Read our Ad & Cookie Policy">Ad Info · Privacy</a>
       </div>
       <div class="ad-unit-box" [style.min-height]="minHeight" #adBox>
         <ins class="adsbygoogle"
-             style="display:block; text-align:center;"
-             [attr.data-ad-client]="clientId"
-             [attr.data-ad-slot]="slot || null"
-             [attr.data-ad-layout]="layout || null"
-             [attr.data-ad-format]="effectiveFormat"
-             [attr.data-full-width-responsive]="fullWidthResponsive ? 'true' : 'false'">
+          style="display:block; text-align:center;"
+          [attr.data-ad-client]="clientId"
+          [attr.data-ad-slot]="slot || null"
+          [attr.data-ad-layout]="layout || null"
+          [attr.data-ad-format]="effectiveFormat"
+          [attr.data-full-width-responsive]="fullWidthResponsive ? 'true' : 'false'">
         </ins>
       </div>
     </aside>
-  `,
-  styles: [`
+    `,
+    styles: [`
     .ad-unit-wrapper {
       margin: 2.75rem 0;
       width: 100%;
@@ -113,7 +115,8 @@ import { AdsenseService } from '../../core/adsense.service';
       min-width: 250px;
     }
   `],
-  changeDetection: ChangeDetectionStrategy.OnPush
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    standalone: false
 })
 export class AdBannerComponent implements OnInit, AfterViewInit {
   @Input() slot: string = '';
