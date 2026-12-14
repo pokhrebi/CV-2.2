@@ -170,10 +170,20 @@ export class BlogListComponent implements OnInit {
     return this.userVotesMap.get(postId) || 0;
   }
 
-  openWriteModal(): void {
+  async openWriteModal(): Promise<void> {
     if (!this.firebaseService.currentUser) {
       this.showAuthModal = true;
       return;
+    }
+    if (!this.isUserApproved) {
+      // Profile may be stale (approved since sign-in, or still loading) - re-check before blocking
+      try {
+        await this.firebaseService.refreshUserProfile();
+      } catch {}
+      if (!this.isUserApproved) {
+        this.showPendingApprovalModal = true;
+        return;
+      }
     }
     this.postToEdit = null;
     this.showEditorModal = true;
@@ -213,9 +223,9 @@ export class BlogListComponent implements OnInit {
     this.loadPosts();
   }
 
+  /** True for the post's author or an administrator: they get Edit / Delete controls. */
   isAuthor(post: BlogPost): boolean {
-    const user = this.firebaseService.currentUser;
-    return !!(user && post.authorId === user.uid);
+    return this.firebaseService.canManagePost(post);
   }
 
   isScheduledFuture(post: BlogPost): boolean {

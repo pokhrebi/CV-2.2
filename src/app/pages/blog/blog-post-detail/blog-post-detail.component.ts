@@ -369,9 +369,9 @@ export class BlogPostDetailComponent implements OnInit, OnDestroy {
     return result;
   }
 
+  /** True for the post's author or an administrator: they get Edit / Delete controls. */
   isAuthor(): boolean {
-    const user = this.firebaseService.currentUser;
-    return !!(user && this.post && this.post.authorId === user.uid);
+    return this.firebaseService.canManagePost(this.post);
   }
 
   isScheduledFuture(): boolean {

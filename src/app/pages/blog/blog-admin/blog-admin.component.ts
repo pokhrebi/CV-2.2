@@ -70,7 +70,9 @@ export class BlogAdminComponent implements OnInit, OnDestroy {
     this.isLoading = true;
     this.errorMsg = '';
     try {
-      this.allPosts = await this.firebaseService.getPosts('all');
+      // Admins see everything; authors only the posts they can actually edit/delete
+      const posts = await this.firebaseService.getPosts('all');
+      this.allPosts = posts.filter((p) => this.firebaseService.canManagePost(p));
       this.extractTenants();
       this.applyFilterAndPagination();
     } catch (err: any) {

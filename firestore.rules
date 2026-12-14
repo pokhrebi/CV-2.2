@@ -30,6 +30,15 @@ service cloud.firestore {
         );
     }
 
+    // Admins, or users whose profile an admin has approved
+    function isApprovedAuthor() {
+      return isAdmin() || (
+        isSignedIn() &&
+        exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.approved == true
+      );
+    }
+
     function incoming() {
       return request.resource.data;
     }
@@ -45,7 +54,7 @@ service cloud.firestore {
         && data.title is string && data.title.size() > 0 && data.title.size() <= 300
         && data.content is string && data.content.size() > 0 && data.content.size() <= 50000
         && (data.status == 'public' || data.status == 'private' || data.status == 'scheduled' || data.status == 'draft')
-        && data.authorId is string && data.authorId == request.auth.uid
+        && data.authorId is string && data.authorId.size() > 0 && data.authorId.size() <= 128
         && data.createdAt is string && data.createdAt.size() <= 64
         && (!('description' in data) || (data.description is string && data.description.size() <= 1000))
         && (!('body' in data) || (data.body is string && data.body.size() <= 50000))
@@ -84,16 +93,28 @@ service cloud.firestore {
         && (data.vote == 1 || data.vote == -1);
     }
 
+    // Author of an existing post (used for cleaning up its subcollections)
+    function isPostAuthor(postId) {
+      return isSignedIn() &&
+        exists(/databases/$(database)/documents/posts/$(postId)) &&
+        get(/databases/$(database)/documents/posts/$(postId)).data.authorId == request.auth.uid;
+    }
+
     // Blog Posts Collection with Multi-Tenant & Privacy Protections
     match /posts/{postId} {
-      allow get: if resource.data.status == 'public' || (isSignedIn() && (resource.data.authorId == request.auth.uid || isAdmin()));
+      // resource == null: reading a missing doc (e.g. built-in posts not yet saved) just returns "not found"
+      allow get: if resource == null || resource.data.status == 'public' || (isSignedIn() && (resource.data.authorId == request.auth.uid || isAdmin()));
       allow list: if resource.data.status == 'public' || (isSignedIn() && (resource.data.authorId == request.auth.uid || isAdmin()));
-      allow create: if isSignedIn() && isValidId(postId) && isValidBlogPost(incoming());
+      // Only administrator-approved authors may publish
+      // Admins may also save a built-in post under its original author
+      allow create: if isApprovedAuthor() && isValidId(postId) && isValidBlogPost(incoming())
+        && (incoming().authorId == request.auth.uid || isAdmin());
       
       // Updates allowed either for full post authors/admins, OR for signed-in users updating vote/comment counters
       allow update: if isSignedIn() && isValidId(postId) && (
-        ((resource.data.authorId == request.auth.uid || isAdmin())
+        ((isAdmin() || (resource.data.authorId == request.auth.uid && isApprovedAuthor()))
           && isValidBlogPost(incoming())
+          && incoming().authorId == resource.data.authorId
           && incoming().createdAt == resource.data.createdAt)
         ||
         (incoming().diff(existing()).affectedKeys().hasOnly(['upvotesCount', 'downvotesCount', 'score', 'commentsCount', 'updatedAt']))
@@ -110,25 +131,41 @@ service cloud.firestore {
           && incoming().authorId == existing().authorId
           && incoming().postId == postId
           && incoming().content is string && incoming().content.size() > 0 && incoming().content.size() <= 2000;
-        allow delete: if isSignedIn() && isValidId(commentId) && (existing().authorId == request.auth.uid || isAdmin());
+        // Comment author, admin, or the post's author (when deleting the post)
+        allow delete: if isSignedIn() && (existing().authorId == request.auth.uid || isAdmin() || isPostAuthor(postId));
       }
 
       // Votes Subcollection (ONLY signed-in users can Up arrow or Down arrow)
       match /votes/{userId} {
         allow read: if true;
         allow create, update: if isSignedIn() && request.auth.uid == userId && isValidVote(incoming(), postId, userId);
-        allow delete: if isSignedIn() && request.auth.uid == userId;
+        allow delete: if isSignedIn() && (request.auth.uid == userId || isAdmin() || isPostAuthor(postId));
       }
+    }
+
+    // Built-in (code) posts/comments an admin deleted or replaced with a saved copy
+    match /hiddenBaseline/{itemId} {
+      allow read: if true;
+      allow create, update: if isAdmin() && isValidId(itemId)
+        && incoming().keys().hasOnly(['kind', 'hiddenBy', 'hiddenAt'])
+        && (incoming().kind == 'post' || incoming().kind == 'comment');
+      allow delete: if isAdmin();
     }
 
     // User Profiles & Author Approvals
     match /users/{userId} {
       allow get: if isSignedIn() && (request.auth.uid == userId || isAdmin());
       allow list: if isAdmin();
-      allow create: if isSignedIn() && request.auth.uid == userId;
+      // Self-registered profiles always start unapproved; only admins can grant approval
+      allow create: if isSignedIn() && request.auth.uid == userId && (
+        isAdmin() ||
+        (incoming().approved == false && incoming().status == 'pending' && incoming().role == 'author'
+          && !('approvedAt' in incoming()) && !('approvedBy' in incoming()))
+      );
       allow update: if isSignedIn() && (
         isAdmin() ||
-        (request.auth.uid == userId && incoming().approved == existing().approved && incoming().status == existing().status && incoming().role == existing().role)
+        (request.auth.uid == userId
+          && !incoming().diff(existing()).affectedKeys().hasAny(['approved', 'status', 'role', 'approvedAt', 'approvedBy', 'uid']))
       );
       allow delete: if isAdmin();
     }

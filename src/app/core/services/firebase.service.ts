@@ -24,7 +24,8 @@ import {
   query,
   where,
   orderBy,
-  getDocFromServer
+  getDocFromServer,
+  writeBatch
 } from 'firebase/firestore';
 import {
   getStorage,
@@ -148,11 +149,19 @@ export class FirebaseService {
   public isApprovedAuthor(): boolean {
     if (this.isAdmin()) return true;
     const profile = this.userProfileSubject.value;
-    if (profile && (profile.approved === true || profile.status === 'approved' || profile.role === 'admin')) {
-      return true;
-    }
-    // Any authenticated user is granted author writing privileges
-    return !!this.currentUser;
+    // Must match the Firestore rule: only profiles an administrator approved can write
+    return !!this.currentUser && profile?.uid === this.currentUser.uid && profile.approved === true;
+  }
+
+  /**
+   * Re-fetch the signed-in user's profile so a newly granted approval takes effect without a page reload.
+   */
+  public async refreshUserProfile(): Promise<UserProfile | null> {
+    const user = this.currentUser;
+    if (!user) return null;
+    const profile = await this.syncUserProfile(user);
+    this.userProfileSubject.next(profile);
+    return profile;
   }
 
   public async syncUserProfile(user: User): Promise<UserProfile> {
@@ -391,7 +400,15 @@ export class FirebaseService {
       path
     };
     console.error('Firestore Error: ', JSON.stringify(errInfo));
-    throw new Error(JSON.stringify(errInfo));
+    // Errors we raise ourselves are already readable; Firestore ones get translated for the UI
+    const code = (error as any)?.code || '';
+    if (code === 'permission-denied' || /insufficient permissions/i.test(errInfo.error)) {
+      throw new Error(`You don't have permission to ${operationType} this item. If you are an author, your account may still be awaiting approval.`);
+    }
+    if (code === 'unavailable') {
+      throw new Error('Could not reach the database. Check your connection and try again.');
+    }
+    throw new Error(errInfo.error);
   }
 
   // --- Authentication ---
@@ -433,58 +450,107 @@ export class FirebaseService {
 
   // --- Blog CRUD (Multi-Tenant Ready) ---
 
+  /**
+   * Built-in baseline posts/comments live in code, so deleting or editing them can't remove the source.
+   * Admins record those ids in `hiddenBaseline`, which every reader checks before showing baseline content.
+   */
+  private async getHiddenBaselineIds(): Promise<Set<string>> {
+    const ids = new Set<string>();
+    try {
+      const snap = await getDocs(collection(this.db, 'hiddenBaseline'));
+      snap.forEach((d) => ids.add(d.id));
+    } catch (err) {
+      console.warn('Could not read hidden baseline entries:', err);
+    }
+    return ids;
+  }
+
+  private async hideBaselineItem(id: string, kind: 'post' | 'comment'): Promise<void> {
+    await setDoc(doc(this.db, 'hiddenBaseline', id), {
+      kind,
+      hiddenBy: this.currentUser?.uid || '',
+      hiddenAt: new Date().toISOString()
+    });
+  }
+
+  private isBaselinePost(id: string): boolean {
+    return BASELINE_POSTS.some((p) => p.id === id);
+  }
+
+  private isBaselineComment(postId: string, commentId: string): boolean {
+    return (BASELINE_COMMENTS[postId] || []).some((c) => c.id === commentId);
+  }
+
+  /** Admins and the post's own author may manage (edit / delete) a post. */
+  public canManagePost(post: BlogPost | null | undefined): boolean {
+    const user = this.currentUser;
+    if (!user || !post) return false;
+    return this.isAdmin(user) || post.authorId === user.uid;
+  }
+
+  /** Scheduled posts stay hidden from readers until their publish time; authors and admins still see them. */
+  private isVisibleToViewer(post: BlogPost): boolean {
+    if (this.canManagePost(post)) return true;
+    if (post.status !== 'public') return false;
+    const schedule = post.scheduledAt || post.scheduledDate;
+    if (schedule) {
+      const t = new Date(schedule).getTime();
+      if (!isNaN(t) && t > Date.now()) return false;
+    }
+    return true;
+  }
+
+  private withLocalScores(p: BlogPost): BlogPost {
+    if (p.id && this.localPostScores.has(p.id)) {
+      const s = this.localPostScores.get(p.id)!;
+      return { ...p, upvotesCount: s.upvotes, downvotesCount: s.downvotes, score: s.score };
+    }
+    return p;
+  }
+
   public async getPosts(tenantId?: string): Promise<BlogPost[]> {
     const path = 'posts';
     try {
       const postsMap = new Map<string, BlogPost>();
-
-      // 1. Query all public posts (satisfies rule: resource.data.status == 'public')
-      const publicQuery = query(
-        collection(this.db, path),
-        where('status', '==', 'public')
-      );
-      const publicSnap = await getDocs(publicQuery);
-      publicSnap.forEach((docSnap) => {
-        postsMap.set(docSnap.id, {
-          ...(docSnap.data() as BlogPost),
-          id: docSnap.id
-        });
-      });
-
-      // 2. If a user is signed in, also query their own posts (both public and private drafts)
-      // Satisfies rule: (isSignedIn() && resource.data.authorId == request.auth.uid)
       const currentUser = this.auth.currentUser;
-      if (currentUser) {
-        try {
-          const userQuery = query(
-            collection(this.db, path),
-            where('authorId', '==', currentUser.uid)
-          );
-          const userSnap = await getDocs(userQuery);
-          userSnap.forEach((docSnap) => {
-            postsMap.set(docSnap.id, {
-              ...(docSnap.data() as BlogPost),
-              id: docSnap.id
+
+      if (currentUser && this.isAdmin(currentUser)) {
+        // Admins can read every post (public, private, scheduled, drafts) from every author
+        const allSnap = await getDocs(collection(this.db, path));
+        allSnap.forEach((docSnap) => {
+          postsMap.set(docSnap.id, { ...(docSnap.data() as BlogPost), id: docSnap.id });
+        });
+      } else {
+        // 1. Query all public posts (satisfies rule: resource.data.status == 'public')
+        const publicSnap = await getDocs(query(collection(this.db, path), where('status', '==', 'public')));
+        publicSnap.forEach((docSnap) => {
+          postsMap.set(docSnap.id, { ...(docSnap.data() as BlogPost), id: docSnap.id });
+        });
+
+        // 2. If a user is signed in, also query their own posts (both public and private drafts)
+        if (currentUser) {
+          try {
+            const userSnap = await getDocs(query(collection(this.db, path), where('authorId', '==', currentUser.uid)));
+            userSnap.forEach((docSnap) => {
+              postsMap.set(docSnap.id, { ...(docSnap.data() as BlogPost), id: docSnap.id });
             });
-          });
-        } catch (authErr) {
-          console.warn('Could not query author-specific drafts:', authErr);
+          } catch (authErr) {
+            console.warn('Could not query author-specific drafts:', authErr);
+          }
         }
       }
 
-      // 3. Ensure baseline high-value architectural articles are available for readers & AdSense
+      // 3. Baseline articles, unless an admin deleted them or replaced them with an edited Firestore copy
+      const hidden = await this.getHiddenBaselineIds();
       BASELINE_POSTS.forEach((bp) => {
-        if (!postsMap.has(bp.id!)) {
+        if (!postsMap.has(bp.id!) && !hidden.has(bp.id!)) {
           postsMap.set(bp.id!, bp);
         }
       });
 
-      const allPosts = Array.from(postsMap.values()).map(p => {
-        if (p.id && this.localPostScores.has(p.id)) {
-          return { ...p, ...this.localPostScores.get(p.id) };
-        }
-        return p;
-      });
+      const allPosts = Array.from(postsMap.values())
+        .filter((p) => this.isVisibleToViewer(p))
+        .map((p) => this.withLocalScores(p));
 
       // Filter by tenantId if provided (defaults to active tenant if not 'all')
       const targetTenant = tenantId || this.activeTenant;
@@ -497,12 +563,7 @@ export class FirebaseService {
       return filtered;
     } catch (error) {
       console.warn('Firestore posts query returned error, serving baseline dispatches:', error);
-      return BASELINE_POSTS.map(p => {
-        if (p.id && this.localPostScores.has(p.id)) {
-          return { ...p, ...this.localPostScores.get(p.id) };
-        }
-        return p;
-      });
+      return BASELINE_POSTS.map(p => this.withLocalScores(p));
     }
   }
 
@@ -510,27 +571,43 @@ export class FirebaseService {
     const path = `posts/${id}`;
     let result: BlogPost | null = null;
     try {
-      const docRef = doc(this.db, 'posts', id);
-      const snap = await getDoc(docRef);
+      const snap = await getDoc(doc(this.db, 'posts', id));
       if (!snap.exists()) {
         const baseline = BASELINE_POSTS.find(p => p.id === id);
-        result = baseline || null;
+        if (baseline) {
+          const hidden = await this.getHiddenBaselineIds();
+          result = hidden.has(id) ? null : baseline;
+        }
       } else {
         result = { ...(snap.data() as BlogPost), id: snap.id };
       }
     } catch (error) {
       const baseline = BASELINE_POSTS.find(p => p.id === id);
       if (baseline) {
-        result = baseline;
+        const hidden = await this.getHiddenBaselineIds();
+        result = hidden.has(id) ? null : baseline;
       } else {
         this.handleFirestoreError(error, OperationType.GET, path);
       }
     }
 
-    if (result && result.id && this.localPostScores.has(result.id)) {
-      result = { ...result, ...this.localPostScores.get(result.id) };
+    if (result && !this.isVisibleToViewer(result)) {
+      return null;
     }
-    return result;
+    return result ? this.withLocalScores(result) : null;
+  }
+
+  /** Ad-related fields, omitting undefined values (Firestore rejects undefined). */
+  private adFields(source: Partial<BlogPost>, fallback?: BlogPost): Record<string, any> {
+    const out: Record<string, any> = {
+      showAds: source.showAds !== undefined ? !!source.showAds : (fallback?.showAds ?? true)
+    };
+    const adSlotId = source.adSlotId !== undefined ? source.adSlotId : fallback?.adSlotId;
+    const bottomAdSlotId = source.bottomAdSlotId !== undefined ? source.bottomAdSlotId : fallback?.bottomAdSlotId;
+    // When editing, an emptied field must be written as '' so the old value is cleared
+    out['adSlotId'] = (adSlotId || '').trim();
+    out['bottomAdSlotId'] = (bottomAdSlotId || '').trim();
+    return out;
   }
 
   public async createPost(post: Omit<BlogPost, 'id' | 'authorId' | 'createdAt'>): Promise<string> {
@@ -539,7 +616,7 @@ export class FirebaseService {
       throw new Error('You must be logged in to create a blog post.');
     }
 
-    if (!this.isAdmin(currentUser) && !this.isApprovedAuthor()) {
+    if (!this.isApprovedAuthor()) {
       throw new Error('Your account is pending administrator approval. An administrator must approve your account before you can write articles.');
     }
 
@@ -557,7 +634,7 @@ export class FirebaseService {
       body: postContent,
       imageUrl: post.imageUrl ? post.imageUrl.trim() : 'https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=1200&q=80',
       status: (post.status as any) || 'public',
-      showAds: true,
+      ...this.adFields(post),
       upvotesCount: 0,
       downvotesCount: 0,
       score: 0,
@@ -574,8 +651,7 @@ export class FirebaseService {
     };
 
     try {
-      const docRef = doc(this.db, 'posts', postId);
-      await setDoc(docRef, newPostData);
+      await setDoc(doc(this.db, 'posts', postId), newPostData);
       return postId;
     } catch (error) {
       this.handleFirestoreError(error, OperationType.CREATE, path);
@@ -588,7 +664,7 @@ export class FirebaseService {
       throw new Error('You must be logged in to update a post.');
     }
 
-    if (!this.isAdmin(currentUser) && !this.isApprovedAuthor()) {
+    if (!this.isApprovedAuthor()) {
       throw new Error('Your account is pending administrator approval. An administrator must approve your account before you can edit articles.');
     }
 
@@ -596,16 +672,26 @@ export class FirebaseService {
     try {
       const docRef = doc(this.db, 'posts', id);
       const existingSnap = await getDoc(docRef);
-      if (!existingSnap.exists()) {
-        throw new Error('Post not found');
+      const baseline = BASELINE_POSTS.find((p) => p.id === id);
+
+      let existingData: BlogPost;
+      if (existingSnap.exists()) {
+        existingData = existingSnap.data() as BlogPost;
+      } else if (baseline) {
+        existingData = baseline;
+      } else {
+        throw new Error('Post not found.');
       }
 
-      const existingData = existingSnap.data() as BlogPost;
-      const resolvedContent = updates.content !== undefined 
-        ? updates.content.trim() 
+      if (!this.canManagePost(existingData)) {
+        throw new Error('Only the article author or an administrator can edit this post.');
+      }
+
+      const resolvedContent = updates.content !== undefined
+        ? updates.content.trim()
         : (updates.body !== undefined ? updates.body.trim() : existingData.content);
-      const resolvedSchedule = updates.scheduledDate !== undefined 
-        ? updates.scheduledDate 
+      const resolvedSchedule = updates.scheduledDate !== undefined
+        ? updates.scheduledDate
         : (updates.scheduledAt !== undefined ? updates.scheduledAt : (existingData.scheduledAt || ''));
 
       const updatedPayload: Record<string, any> = {
@@ -619,13 +705,18 @@ export class FirebaseService {
         scheduledDate: resolvedSchedule,
         sourceLinks: updates.sourceLinks !== undefined ? updates.sourceLinks : (existingData.sourceLinks || []),
         socialLinks: updates.socialLinks !== undefined ? updates.socialLinks : (existingData.socialLinks || []),
-        tenantId: existingData.tenantId, // Immutable
-        authorId: existingData.authorId, // Immutable
-        createdAt: existingData.createdAt, // Immutable
+        ...this.adFields(updates, existingData),
         updatedAt: new Date().toISOString()
       };
 
-      await updateDoc(docRef, updatedPayload);
+      if (existingSnap.exists()) {
+        await updateDoc(docRef, updatedPayload);
+      } else {
+        // First edit of a built-in baseline post: save it to Firestore, then hide the code copy
+        const { id: _omit, ...baselineData } = existingData;
+        await setDoc(docRef, { ...baselineData, ...updatedPayload });
+        await this.hideBaselineItem(id, 'post');
+      }
     } catch (error) {
       this.handleFirestoreError(error, OperationType.UPDATE, path);
     }
@@ -640,7 +731,39 @@ export class FirebaseService {
     const path = `posts/${id}`;
     try {
       const docRef = doc(this.db, 'posts', id);
-      await deleteDoc(docRef);
+      const snap = await getDoc(docRef);
+      const target: BlogPost | undefined = snap.exists()
+        ? (snap.data() as BlogPost)
+        : BASELINE_POSTS.find((p) => p.id === id);
+
+      if (!target) {
+        throw new Error('Post not found.');
+      }
+      if (!this.canManagePost(target)) {
+        throw new Error('Only the article author or an administrator can delete this post.');
+      }
+
+      // Remove the post's comments and votes first (the rules check the post's author while it still exists)
+      for (const sub of ['comments', 'votes']) {
+        const subSnap = await getDocs(collection(this.db, 'posts', id, sub));
+        for (let i = 0; i < subSnap.docs.length; i += 450) {
+          const batch = writeBatch(this.db);
+          subSnap.docs.slice(i, i + 450).forEach((d) => batch.delete(d.ref));
+          await batch.commit();
+        }
+      }
+
+      if (snap.exists()) {
+        await deleteDoc(docRef);
+      }
+
+      // Built-in posts would otherwise come back on the next load
+      if (this.isBaselinePost(id)) {
+        await this.hideBaselineItem(id, 'post');
+      }
+
+      this.localPostScores.delete(id);
+      this.localCommentsCache.delete(id);
     } catch (error) {
       this.handleFirestoreError(error, OperationType.DELETE, path);
     }
@@ -763,10 +886,11 @@ export class FirebaseService {
       console.warn('Could not read comments from Firestore, serving community comments:', err);
     }
 
-    // Include baseline community comments if any
+    // Include baseline community comments unless an admin removed them
     const baseline = BASELINE_COMMENTS[postId] || [];
+    const hidden = baseline.length ? await this.getHiddenBaselineIds() : new Set<string>();
     baseline.forEach((c) => {
-      if (!seenIds.has(c.id)) {
+      if (!seenIds.has(c.id) && !hidden.has(c.id)) {
         seenIds.add(c.id);
         commentsList.push(c);
       }
@@ -812,16 +936,19 @@ export class FirebaseService {
       createdAt: new Date().toISOString()
     };
 
-    // Cache locally
+    // Persist to Firestore; a failed save must surface instead of pretending the comment was posted
+    try {
+      await setDoc(doc(this.db, 'posts', postId, 'comments', commentId), newComment);
+    } catch (err) {
+      this.handleFirestoreError(err, OperationType.CREATE, `posts/${postId}/comments/${commentId}`);
+    }
+
     const currentList = this.localCommentsCache.get(postId) || [];
     currentList.push(newComment);
     this.localCommentsCache.set(postId, currentList);
 
-    // Persist to Firestore
+    // Best-effort counter update (built-in posts have no Firestore document)
     try {
-      const commentDocRef = doc(this.db, 'posts', postId, 'comments', commentId);
-      await setDoc(commentDocRef, newComment);
-
       // Increment comments count on post
       const postRef = doc(this.db, 'posts', postId);
       const postSnap = await getDoc(postRef);
@@ -834,7 +961,7 @@ export class FirebaseService {
         }).catch(() => {});
       }
     } catch (err) {
-      console.warn('Comment Firestore write bypassed, cached locally:', err);
+      console.warn('Comment counter update skipped:', err);
     }
 
     return newComment;
@@ -846,13 +973,19 @@ export class FirebaseService {
       throw new Error('Authentication required.');
     }
 
-    // Remove from local cache
-    const currentList = this.localCommentsCache.get(postId) || [];
-    this.localCommentsCache.set(postId, currentList.filter(c => c.id !== commentId));
-
     try {
-      const commentDocRef = doc(this.db, 'posts', postId, 'comments', commentId);
-      await deleteDoc(commentDocRef);
+      if (this.isBaselineComment(postId, commentId)) {
+        // Built-in comments live in code; admins hide them instead
+        if (!this.isAdmin(user)) {
+          throw new Error('Only an administrator can remove this comment.');
+        }
+        await this.hideBaselineItem(commentId, 'comment');
+      } else {
+        await deleteDoc(doc(this.db, 'posts', postId, 'comments', commentId));
+      }
+
+      const currentList = this.localCommentsCache.get(postId) || [];
+      this.localCommentsCache.set(postId, currentList.filter(c => c.id !== commentId));
 
       // Decrement count on post if exists
       const postRef = doc(this.db, 'posts', postId);
@@ -866,7 +999,7 @@ export class FirebaseService {
         }).catch(() => {});
       }
     } catch (err) {
-      console.warn('Comment delete bypassed in Firestore:', err);
+      this.handleFirestoreError(err, OperationType.DELETE, `posts/${postId}/comments/${commentId}`);
     }
   }
 }
